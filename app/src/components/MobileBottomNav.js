@@ -1,66 +1,36 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BookOpen, BrainCircuit, BarChart3, User } from 'lucide-react';
-import { useApp } from '@/context/AppContext';
+import { LayoutDashboard, BookOpen, Sparkles, BrainCircuit, BarChart3 } from 'lucide-react';
+
+const NAV_TABS = [
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/recommendations', label: 'Courses', icon: BookOpen },
+  { href: '/quiz-generator', label: 'Generate', icon: Sparkles },
+  { href: '/quiz', label: 'Quizzes', icon: BrainCircuit },
+  { href: '/admin', label: 'Analytics', icon: BarChart3 },
+];
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
-  const { t } = useApp();
-
-  const navTabs = [
-    { href: '/dashboard', label: t('nav_dashboard', 'Dashboard'), icon: LayoutDashboard },
-    { href: '/recommendations', label: t('nav_learn', 'Learn'), icon: BookOpen },
-    { href: '/quiz', label: t('nav_quizzes', 'Quizzes'), icon: BrainCircuit },
-    { href: '/admin', label: t('nav_analytics', 'Analytics'), icon: BarChart3 },
-    { href: '/settings', label: t('nav_profile', 'Profile'), icon: User },
-  ];
 
   const isTabActive = (href) => {
-    if (href === '/dashboard') return pathname === '/dashboard';
-    if (href === '/recommendations') {
-      return pathname === '/recommendations' ||
-        pathname === '/micro-learning' ||
-        pathname === '/practical-tasks' ||
-        pathname === '/readiness';
-    }
-    if (href === '/quiz') {
-      return pathname === '/quiz' ||
-        pathname.startsWith('/quiz/') ||
-        pathname === '/quiz-generator';
-    }
-    if (href === '/settings') {
-      return pathname === '/settings' ||
-        pathname === '/achievements' ||
-        pathname === '/portfolio' ||
-        pathname === '/notifications';
-    }
+    if (href === '/quiz') return pathname === '/quiz' || pathname.startsWith('/quiz/');
     return pathname === href || pathname.startsWith(href + '/');
   };
 
   return (
     <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
-      {navTabs.map(tab => {
-        const Icon = tab.icon;
-        const isActive = isTabActive(tab.href);
+      {NAV_TABS.map(({ href, label, icon: Icon }) => {
+        const active = isTabActive(href);
         return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            className={`mobile-nav-item ${isActive ? 'active' : ''}`}
-          >
+          <Link key={href} href={href} className={`mobile-nav-item ${active ? 'active' : ''}`}>
             <div className="mobile-nav-icon-wrap">
               <Icon size={19} />
-              {isActive && <span className="mobile-nav-indicator" />}
+              {active && <span className="mobile-nav-indicator" />}
             </div>
-            <span className="mobile-nav-label" style={{
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              maxWidth: '100%',
-              fontSize: '10px'
-            }}>
-              {tab.label}
+            <span className="mobile-nav-label" style={{ fontSize: 10 }}>
+              {label}
             </span>
           </Link>
         );

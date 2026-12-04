@@ -5,26 +5,18 @@ import { useApp } from '@/context/AppContext';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
 import LoginPage from '@/components/LoginPage';
-
-import SoftwareGuideModal from '@/components/SoftwareGuideModal';
-import RoleSelectionModal from '@/components/RoleSelectionModal';
 import MobileBottomNav from '@/components/MobileBottomNav';
 
 export default function AppShell({ children }) {
-  const { isLoggedIn, login, mobileSidebarOpen, toggleMobileSidebar, showGuideModal, setShowGuideModal } = useApp();
+  const { isLoggedIn, login, mobileSidebarOpen, toggleMobileSidebar } = useApp();
   const pathname = usePathname();
   const router = useRouter();
 
   const handleLogin = (userData) => {
     login(userData);
-    if (userData?.portalRole === 'trainer') {
-      router.push('/trainer-dashboard');
-    } else {
-      router.push('/dashboard');
-    }
+    router.push('/dashboard');
   };
 
-  // Desktop productivity shortcuts: '/' for Search, 'Esc' to close drawers/modals
   useEffect(() => {
     const handleGlobalKeys = (e) => {
       if (
@@ -38,14 +30,13 @@ export default function AppShell({ children }) {
           searchInput.select();
         }
       }
-      if (e.key === 'Escape') {
-        if (showGuideModal) setShowGuideModal(false);
-        if (mobileSidebarOpen) toggleMobileSidebar();
+      if (e.key === 'Escape' && mobileSidebarOpen) {
+        toggleMobileSidebar();
       }
     };
     window.addEventListener('keydown', handleGlobalKeys);
     return () => window.removeEventListener('keydown', handleGlobalKeys);
-  }, [showGuideModal, mobileSidebarOpen, toggleMobileSidebar, setShowGuideModal]);
+  }, [mobileSidebarOpen, toggleMobileSidebar]);
 
   const isPublicRoute = pathname === '/landing' || pathname === '/';
 
@@ -54,28 +45,18 @@ export default function AppShell({ children }) {
   }
 
   if (isPublicRoute) {
-    return (
-      <div className="public-layout">
-        {children}
-      </div>
-    );
+    return <div className="public-layout">{children}</div>;
   }
 
   return (
     <div className="app-layout">
-      {mobileSidebarOpen && (
-        <div className="mobile-overlay" onClick={toggleMobileSidebar} />
-      )}
+      {mobileSidebarOpen && <div className="mobile-overlay" onClick={toggleMobileSidebar} />}
       <Sidebar />
       <div className="main-content">
         <Header />
-        <main className="page-content">
-          {children}
-        </main>
+        <main className="page-content">{children}</main>
       </div>
       <MobileBottomNav />
-      <SoftwareGuideModal />
-      <RoleSelectionModal />
     </div>
   );
 }
