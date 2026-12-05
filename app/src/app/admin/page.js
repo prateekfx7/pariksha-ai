@@ -138,9 +138,6 @@ export default function AdminAnalyticsPage() {
           <p className="section-subtitle">{t('analytics_subtitle', "Macro-level competency gap diagnosis across India's Official Statistical System")}</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Link href="/admin/content-audit" className="btn btn-outline btn-sm">
-            <ShieldCheck size={15} /> AI Regulatory & Content Audit
-          </Link>
           <button className="btn btn-outline btn-sm" onClick={handleExportCSV}>
             <Download size={15} /> {t('export_csv', 'Export CSV Matrix')}
           </button>

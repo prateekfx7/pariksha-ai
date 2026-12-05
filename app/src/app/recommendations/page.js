@@ -68,50 +68,10 @@ export default function RecommendationsPage() {
         </div>
       )}
 
-      {/* Learn Hub Tab Navigation */}
-      <div className="card mb-6" style={{
-        padding: '4px', background: 'var(--bg-surface)',
-        display: 'flex', gap: 4, borderRadius: 'var(--radius-lg)',
-        overflowX: 'auto', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none'
-      }}>
-        <Link href="/recommendations" style={{
-          flex: 1, padding: '11px 16px', borderRadius: 'var(--radius-md)',
-          textAlign: 'center', fontWeight: 700, fontSize: 13.5, textDecoration: 'none',
-          background: 'var(--primary)', color: '#fff', transition: 'all 150ms ease',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap',
-        }}>
-          <BookOpen size={15} /> {t('tab_courses', 'Recommended Courses')}
-        </Link>
-        <Link href="/micro-learning" style={{
-          flex: 1, padding: '11px 16px', borderRadius: 'var(--radius-md)',
-          textAlign: 'center', fontWeight: 600, fontSize: 13.5, textDecoration: 'none',
-          background: 'transparent', color: 'var(--text-secondary)', transition: 'all 150ms ease',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap',
-        }}>
-          <Zap size={15} /> {t('tab_micro', 'Micro-Drills')}
-        </Link>
-        <Link href="/practical-tasks" style={{
-          flex: 1, padding: '11px 16px', borderRadius: 'var(--radius-md)',
-          textAlign: 'center', fontWeight: 600, fontSize: 13.5, textDecoration: 'none',
-          background: 'transparent', color: 'var(--text-secondary)', transition: 'all 150ms ease',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap',
-        }}>
-          <Terminal size={15} /> {t('tab_practical', 'Practical Labs')}
-        </Link>
-        <Link href="/readiness" style={{
-          flex: 1, padding: '11px 16px', borderRadius: 'var(--radius-md)',
-          textAlign: 'center', fontWeight: 600, fontSize: 13.5, textDecoration: 'none',
-          background: 'transparent', color: 'var(--text-secondary)', transition: 'all 150ms ease',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap',
-        }}>
-          <TrendingUp size={15} /> {t('tab_readiness', 'Role Readiness')}
-        </Link>
-      </div>
-
       <div className="section-header mb-6">
         <div>
           <h1 className="section-title">{t('learn_page_title', 'Personalized iGOT Learning Pathways')}</h1>
-          <p className="section-subtitle">{t('learn_page_subtitle', 'Curated courses, 2-minute micro-drills, practical labs, and role readiness benchmarks for your statistical cadre')}</p>
+          <p className="section-subtitle">{t('learn_page_subtitle', 'Curated iGOT courses ranked by your competency skill gaps')}</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="tag tag-easy" style={{ fontSize: 12, padding: '6px 12px' }}>
@@ -253,8 +213,8 @@ export default function RecommendationsPage() {
             >
               <BookOpen size={13} /> Built-in Practice Mode (Problem #13)
             </button>
-            <Link href="/adaptive-test" className="btn btn-primary btn-sm">
-              <Play size={13} /> Launch Adaptive Benchmark
+            <Link href="/quiz" className="btn btn-primary btn-sm">
+              <Play size={13} /> Take Diagnostic Quiz
             </Link>
           </div>
         </div>
