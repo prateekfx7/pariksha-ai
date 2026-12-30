@@ -5,7 +5,7 @@ Next.js app with a PostgreSQL database. The product spec is in [docs/PRD.md](../
 
 ## Set up
 
-You need Node 20 or later and a PostgreSQL database.
+You need Node 22 or later and a PostgreSQL database.
 
 ```bash
 npm install
