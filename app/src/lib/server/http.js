@@ -1,5 +1,5 @@
-import { isDbConfigured } from './db';
 import { currentUserId } from './auth';
+import { isDbConfigured, query } from './db';
 
 export class HttpError extends Error {
   constructor(status, message) {
@@ -10,20 +10,32 @@ export class HttpError extends Error {
 
 // Wraps a handler so errors become JSON and internal details stay in the log.
 export function handler(fn, { auth = true, db = true } = {}) {
-  return async (request) => {
+  return async (request, context) => {
     try {
       if (db && !isDbConfigured()) {
-        throw new HttpError(503, 'The database is not set up. Use the demo, or ask your administrator to set DATABASE_URL.');
+        throw new HttpError(503, 'The database is not set up yet. Set DATABASE_URL and run npm run db:setup.');
       }
       const userId = auth ? await currentUserId() : null;
       if (auth && !userId) throw new HttpError(401, 'Sign in to continue.');
-      return Response.json(await fn(request, userId));
+      const result = await fn(request, userId, context);
+      return result instanceof Response ? result : Response.json(result);
     } catch (err) {
       if (err instanceof HttpError) return Response.json({ error: err.message }, { status: err.status });
       console.error(`${request.method} ${new URL(request.url).pathname} failed:`, err);
       return Response.json({ error: 'Something went wrong on the server. Try again.' }, { status: 500 });
     }
   };
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export function testId(value) {
+  if (!UUID.test(value)) throw new HttpError(404, 'Test not found.');
+  return value;
+}
+
+export async function requireType(userId, type) {
+  const { rows } = await query('SELECT account_type FROM profiles WHERE user_id = $1', [userId]);
+  if (rows[0]?.account_type !== type) throw new HttpError(403, `Only ${type} accounts can do this.`);
 }
 
 // Requiring JSON also stops cross-site form posts.

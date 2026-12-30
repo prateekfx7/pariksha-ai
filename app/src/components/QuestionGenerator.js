@@ -1,34 +1,37 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { SegmentedControl } from '@/components/vendor/SegmentedControl';
 import { FileText, Trash2, Upload, X } from 'lucide-react';
+import GenLoading from '@/components/GenLoading';
+import { providers } from '@/lib/aiProviders';
 import { useApp } from '@/context/AppContext';
-import { skills } from '@/data/mockData';
+import { skills } from '@/data/skills';
 import { api } from '@/lib/api';
 import { readDocument } from '@/lib/readDocument';
 import { generateOffline, MAX_QUESTIONS, normalizeText, runGeneration } from '@/lib/generation';
-import OmrSheet from '@/components/OmrSheet';
 
 const SAMPLES = [
   { label: 'NSS 79th Round manual', file: 'MoSPI_NSSO_79th_Round_Survey_Manual.pdf', skill: 'Survey Design' },
   { label: 'GDP compilation guide', file: 'MoSPI_National_Accounts_GDP_Compendium.pdf', skill: 'Statistical Methods' },
   { label: 'Survey of Industries handbook', file: 'MoSPI_Annual_Survey_of_Industries_Handbook.pdf', skill: 'Data Governance' },
 ];
-const COUNTS = [10, 25, 50, 100];
+const COUNTS = [10, 25, 50, MAX_QUESTIONS];
 
 export default function QuestionGenerator() {
-  const { aiAvailable, apiKey, saveQuiz } = useApp();
+  const { serverAi, saveQuiz, user } = useApp();
   const router = useRouter();
   const [doc, setDoc] = useState(null);
-  const [pasting, setPasting] = useState(false);
+  const [from, setFrom] = useState('file'); // file | link | text
+  const [link, setLink] = useState('');
+  const [saved, setSaved] = useState(null);
   const [pasted, setPasted] = useState('');
   const [title, setTitle] = useState('');
   const [skill, setSkill] = useState(skills[0]);
   const [count, setCount] = useState(100);
   const [useAi, setUseAi] = useState(true);
   const [status, setStatus] = useState('idle'); // idle | reading | generating | saving
-  const [done, setDone] = useState(0);
+  const [progress, setProgress] = useState({ done: 0 });
   const [result, setResult] = useState(null);
   const [showAnswers, setShowAnswers] = useState(true);
   const [error, setError] = useState('');
@@ -39,7 +42,8 @@ export default function QuestionGenerator() {
   useEffect(() => () => abortRef.current?.abort(), []);
   useEffect(() => { if (result) resultRef.current?.focus(); }, [result]);
 
-  const ai = aiAvailable && useAi;
+  const ai = serverAi && useAi;
+  const pasting = from === 'text';
   const busy = status !== 'idle';
 
   const openFile = async (file, presetSkill) => {
@@ -50,11 +54,26 @@ export default function QuestionGenerator() {
     try {
       const next = await readDocument(file);
       setDoc(next);
-      setPasting(false);
       setTitle(file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' '));
       if (presetSkill) setSkill(presetSkill);
     } catch (err) {
       setDoc(null);
+      setError(err.message);
+    } finally {
+      setStatus('idle');
+    }
+  };
+
+  const openLink = async () => {
+    if (!link.trim() || busy) return;
+    setError('');
+    setResult(null);
+    setStatus('reading');
+    try {
+      const paper = await api('/api/source', { body: { url: link } });
+      setDoc({ ...paper, words: paper.text.split(/\s+/).length });
+      setTitle(paper.name);
+    } catch (err) {
       setError(err.message);
     } finally {
       setStatus('idle');
@@ -80,7 +99,8 @@ export default function QuestionGenerator() {
     }
     setError('');
     setResult(null);
-    setDone(0);
+    setSaved(null);
+    setProgress({ done: 0 });
     setStatus('generating');
     const controller = new AbortController();
     abortRef.current = controller;
@@ -91,10 +111,9 @@ export default function QuestionGenerator() {
         const run = await runGeneration({
           text, count,
           signal: controller.signal,
-          onProgress: setDone,
+          onProgress: (done, latest) => setProgress({ done, latest }),
           callBatch: async (job) => (await api('/api/generate', {
             body: { ...job, skill, title },
-            headers: apiKey ? { 'x-gemini-key': apiKey } : undefined,
             signal: controller.signal,
           })).questions,
         });
@@ -104,7 +123,7 @@ export default function QuestionGenerator() {
         questions = generateOffline(text, count);
       }
       if (!questions.length) throw new Error('No questions could be made from this text. Try a document with full sentences.');
-      setResult({ questions, warning, requested: count, engine: ai ? 'gemini' : 'offline' });
+      setResult({ questions, warning, requested: count, engine: ai ? serverAi : 'offline' });
     } catch (err) {
       if (!controller.signal.aborted) setError(err.message);
     } finally {
@@ -112,29 +131,40 @@ export default function QuestionGenerator() {
     }
   };
 
-  const save = async () => {
+  // Saves once, then opens the test or its PDF.
+  const save = async (then) => {
     setError('');
     setStatus('saving');
     try {
-      const quiz = await saveQuiz({
+      const quiz = saved || await saveQuiz({
         title: title.trim() || `${skill} test`, skill, sourceName: doc?.name || '', engine: result.engine, questions: result.questions,
       });
-      router.push(`/quiz/${quiz.id}`);
+      setSaved(quiz);
+      if (then === 'pdf') Object.assign(document.createElement('a'), { href: `/api/quizzes/${quiz.id}/pdf?answers=1`, download: '' }).click();
+      else router.push(`/quiz/${quiz.id}`);
     } catch (err) {
       setError(err.message);
-      setStatus('idle');
     }
+    setStatus('idle');
   };
 
-  const removeQuestion = (index) =>
+  const removeQuestion = (index) => {
+    setSaved(null);
     setResult((r) => ({ ...r, removed: (r.removed || 0) + 1, questions: r.questions.filter((_, i) => i !== index) }));
+  };
 
   const made = result ? result.questions.length + (result.removed || 0) : 0;
 
   return (
     <div className="gen">
-      <form className="gen-form" onSubmit={generate}>
+      <form className="card gen-form" onSubmit={generate}>
         <div className="gen-source">
+          {!doc && (
+            <SegmentedControl
+              variant="tray" aria-label="Where the material comes from" value={from} onChange={(v) => { setFrom(v); setError(''); }} disabled={busy}
+              options={[{ value: 'file', label: 'PDF or file' }, { value: 'link', label: 'Paper link' }, { value: 'text', label: 'Paste text' }]}
+            />
+          )}
           {doc ? (
             <div className="gen-file">
               <FileText size={22} aria-hidden="true" />
@@ -144,11 +174,20 @@ export default function QuestionGenerator() {
               </div>
               <button type="button" className="icon-btn" disabled={busy} onClick={() => { setDoc(null); setResult(null); }} aria-label="Remove document"><X size={18} /></button>
             </div>
+          ) : from === 'link' ? (
+            <div className="gen-link">
+              <label htmlFor="gen-link">Link to a research paper or article</label>
+              <div>
+                <input id="gen-link" type="url" inputMode="url" placeholder="https://arxiv.org/abs/…" maxLength={2000} value={link} disabled={busy}
+                  onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openLink(); } }} />
+                <button type="button" className="btn btn-dark" disabled={busy || !link.trim()} onClick={openLink}>{status === 'reading' ? 'Reading…' : 'Get paper'}</button>
+              </div>
+              <p className="hint">Works with open papers and public pages. If a journal asks for payment or sign-in, download the PDF and upload it.</p>
+            </div>
           ) : pasting ? (
             <div>
-              <label className="form-label" htmlFor="gen-paste">Source text</label>
-              <textarea id="gen-paste" className="form-input" rows={8} value={pasted} onChange={(e) => setPasted(e.target.value)} />
-              <button type="button" className="link-btn" onClick={() => setPasting(false)}>Upload a file instead</button>
+              <label htmlFor="gen-paste">Source text</label>
+              <textarea id="gen-paste" rows={8} value={pasted} onChange={(e) => setPasted(e.target.value)} />
             </div>
           ) : (
             <>
@@ -166,9 +205,8 @@ export default function QuestionGenerator() {
               <p className="gen-alt">
                 Try a sample:{' '}
                 {SAMPLES.map((s) => (
-                  <button key={s.file} type="button" className="link-btn" disabled={busy} onClick={() => openSample(s)}>{s.label}</button>
+                  <button key={s.file} type="button" className="link" disabled={busy} onClick={() => openSample(s)}>{s.label}</button>
                 ))}
-                <button type="button" className="link-btn" onClick={() => setPasting(true)}>Paste text</button>
               </p>
             </>
           )}
@@ -176,57 +214,48 @@ export default function QuestionGenerator() {
 
         <div className="gen-options">
           <fieldset disabled={busy}>
-            <legend className="form-label">Number of questions</legend>
-            <div className="gen-count">
-              <output htmlFor="gen-range">{count}</output>
-              <input id="gen-range" type="range" min={5} max={MAX_QUESTIONS} step={5} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Number of questions" />
-              <div className="gen-presets">
-                {COUNTS.map((n) => <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)}>{n}</button>)}
-              </div>
-            </div>
+            <legend>Number of questions</legend>
+            <SegmentedControl
+              variant="tray" aria-label="Number of questions" value={String(count)} onChange={(v) => setCount(Number(v))}
+              options={COUNTS.map((n) => ({ value: String(n), label: String(n) }))} disabled={busy}
+            />
           </fieldset>
-          <div className="gen-fields">
+          <div className="two">
             <div>
-              <label className="form-label" htmlFor="gen-title">Test name</label>
-              <input id="gen-title" className="form-input" maxLength={200} value={title} disabled={busy} onChange={(e) => setTitle(e.target.value)} />
+              <label htmlFor="gen-title">Test name</label>
+              <input id="gen-title" maxLength={200} value={title} disabled={busy} onChange={(e) => setTitle(e.target.value)} />
             </div>
             <div>
-              <label className="form-label" htmlFor="gen-skill">Skill it measures</label>
-              <select id="gen-skill" className="form-input" value={skill} disabled={busy} onChange={(e) => setSkill(e.target.value)}>
+              <label htmlFor="gen-skill">Skill it measures</label>
+              <select id="gen-skill" value={skill} disabled={busy} onChange={(e) => setSkill(e.target.value)}>
                 {skills.map((s) => <option key={s}>{s}</option>)}
               </select>
             </div>
           </div>
-          {aiAvailable ? (
+          {serverAi ? (
             <label className="gen-check">
               <input type="checkbox" checked={useAi} disabled={busy} onChange={(e) => setUseAi(e.target.checked)} />
-              <span>Write questions with Gemini. This sends the document text to Google.</span>
+              <span>Write questions with AI. This sends the document text to {providers[serverAi].sentTo}.</span>
             </label>
           ) : (
             <p className="gen-note">
-              No AI key is set, so you will get fill-in-the-blank questions made from the document&apos;s own sentences.{' '}
-              <Link href="/settings">Add a Gemini key</Link>
+              No AI key is set, so you will get fill-in-the-blank questions made from the document&apos;s own sentences.
             </p>
           )}
           {status === 'generating' ? (
-            <button type="button" className="btn-secondary btn-wide" onClick={() => abortRef.current?.abort()}>Stop generating</button>
+            <button type="button" className="btn btn-light" onClick={() => abortRef.current?.abort()}>Stop generating</button>
           ) : (
-            <button type="submit" className="btn-primary btn-wide" disabled={busy || (!doc && !pasting)}>Generate {count} questions</button>
+            <button type="submit" className="btn btn-dark" disabled={busy || (!doc && !pasting)}>Generate {count} questions</button>
           )}
         </div>
       </form>
 
-      {error && <p className="notice notice-error" role="alert">{error}</p>}
+      {error && <p className="notice" role="alert">{error}</p>}
 
-      {status === 'generating' && (
-        <div className="gen-progress">
-          <p role="status"><strong>{done} of {count}</strong> questions ready</p>
-          <OmrSheet rows={count} filled={done} />
-        </div>
-      )}
+      {status === 'generating' && <GenLoading done={progress.done} latest={progress.latest} count={count} />}
 
       {result && (
-        <section className="gen-result" aria-labelledby="gen-result-title">
+        <section className="card gen-result" aria-labelledby="gen-result-title">
           <header>
             <div>
               <h2 id="gen-result-title" tabIndex={-1} ref={resultRef}>{result.questions.length} questions ready to check</h2>
@@ -237,11 +266,12 @@ export default function QuestionGenerator() {
                     : `This document supports ${made} different questions. A longer document gives more.`}
                 </p>
               )}
-              <p>{result.engine === 'gemini' ? 'Written by Gemini. ' : ''}Read each answer before you use this as an official test.</p>
+              <p>{providers[result.engine] ? 'Written by AI. ' : ''}Read each answer before you use this as an official test.</p>
             </div>
             <div className="gen-result-actions">
-              <button type="button" className="btn-secondary" aria-pressed={showAnswers} onClick={() => setShowAnswers((v) => !v)}>{showAnswers ? 'Hide answers' : 'Show answers'}</button>
-              <button type="button" className="btn-primary" disabled={busy || !result.questions.length} onClick={save}>{status === 'saving' ? 'Saving…' : 'Save and start test'}</button>
+              <button type="button" className="btn btn-light" aria-pressed={showAnswers} onClick={() => setShowAnswers((v) => !v)}>{showAnswers ? 'Hide answers' : 'Show answers'}</button>
+              <button type="button" className="btn btn-light" disabled={busy || !result.questions.length} onClick={() => save('pdf')}>Download PDF</button>
+              <button type="button" className="btn btn-dark" disabled={busy || !result.questions.length} onClick={() => save()}>{status === 'saving' ? 'Saving…' : user.accountType === 'trainer' ? 'Save and share' : 'Save and start test'}</button>
             </div>
           </header>
           <ol className="gen-list">
@@ -254,7 +284,7 @@ export default function QuestionGenerator() {
                 <ul>
                   {q.options.map((o, n) => (
                     <li key={o} className={showAnswers && n === q.correctAnswer ? 'is-answer' : ''}>
-                      <span className="omr-dot">{'ABCD'[n]}</span> {o}
+                      <span className="letter">{'ABCD'[n]}</span> {o}
                       {showAnswers && n === q.correctAnswer && <span className="sr-only"> (correct answer)</span>}
                     </li>
                   ))}

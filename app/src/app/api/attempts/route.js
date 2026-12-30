@@ -1,43 +1,35 @@
-import { handler, HttpError, readJson } from '@/lib/server/http';
+import { handler, HttpError, readJson, testId } from '@/lib/server/http';
 import { transaction } from '@/lib/server/db';
-import { attemptFromRow } from '@/lib/server/state';
-import { gradeAnswers, nextSkillLevel, xpForAttempt } from '@/lib/scoring';
-import { sampleQuizzes } from '@/data/mockData';
-
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+import { attemptFromRow, findQuiz, quizFromRow } from '@/lib/server/state';
+import { readAnswers, readSeconds, saveAttempt, saveLevel } from '@/lib/server/attempts';
+import { countBySkill } from '@/lib/mistakes';
+import { loadMistakes } from '@/lib/server/mistakes';
+import { nextSkillLevel, xpForAttempt } from '@/lib/scoring';
 
 export const POST = handler(async (request, userId) => {
-  const { quizId, answers } = await readJson(request);
-  if (!Array.isArray(answers)) throw new HttpError(400, 'Answers are missing.');
+  const body = await readJson(request);
+  const quizId = testId(body.quizId);
 
   return transaction(async (db) => {
     // Locking the profile keeps two simultaneous attempts from losing an update.
     const { rows: [profile] } = await db.query('SELECT xp FROM profiles WHERE user_id = $1 FOR UPDATE', [userId]);
-    let quiz = sampleQuizzes.find((q) => q.id === quizId);
-    if (!quiz && UUID.test(quizId)) {
-      const { rows } = await db.query('SELECT * FROM quizzes WHERE id = $1 AND user_id = $2', [quizId, userId]);
-      quiz = rows[0];
-    }
-    if (!quiz) throw new HttpError(404, 'Quiz not found.');
+    const quiz = await findQuiz(db, userId, quizId);
+    if (!quiz) throw new HttpError(404, 'Test not found.');
+    if (quiz.done) throw new HttpError(409, "You have already taken this trainer's test.");
 
-    const total = quiz.questions.length;
-    const given = Array.from({ length: total }, (_, i) => (Number.isInteger(answers[i]) ? answers[i] : null));
-    const correct = gradeAnswers(quiz.questions, given);
-
+    const attempt = attemptFromRow(await saveAttempt(db, userId, {
+      ref: quiz.id, title: quiz.title, skill: quiz.skill, questions: quiz.questions,
+      answers: readAnswers(body.answers, quiz.questions.length), seconds: readSeconds(body.seconds),
+    }));
     const { rows: [skillRow] } = await db.query(
       'SELECT score FROM officer_skills WHERE user_id = $1 AND skill_name = $2', [userId, quiz.skill]);
     const previousLevel = skillRow?.score ?? 0;
-    const level = nextSkillLevel(previousLevel, (correct / total) * 100, total);
-    const xp = profile.xp + xpForAttempt(correct);
-
-    const { rows: [attempt] } = await db.query(
-      'INSERT INTO quiz_attempts (user_id, quiz_ref, quiz_title, skill, correct, total, answers) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *',
-      [userId, quizId, quiz.title, quiz.skill, correct, total, JSON.stringify(given)]);
-    await db.query(
-      `INSERT INTO officer_skills (user_id, skill_name, score) VALUES ($1, $2, $3)
-       ON CONFLICT (user_id, skill_name) DO UPDATE SET score = EXCLUDED.score, updated_at = now()`,
-      [userId, quiz.skill, level]);
+    // Practice repeats questions whose answers were already shown, so it proves nothing new.
+    const practice = quiz.engine === 'practice';
+    const level = practice ? previousLevel : nextSkillLevel(previousLevel, (attempt.score / attempt.totalQuestions) * 100, attempt.totalQuestions);
+    const xp = profile.xp + (practice ? 0 : xpForAttempt(attempt.score));
+    if (!practice) await saveLevel(db, userId, quiz.skill, level);
     await db.query('UPDATE profiles SET xp = $2 WHERE user_id = $1', [userId, xp]);
-    return { attempt: attemptFromRow(attempt), previousLevel, level, xp };
+    return { attempt, previousLevel, level, xp, practice, mistakes: countBySkill(await loadMistakes(db, userId)), quiz: quizFromRow({ ...quiz, done: Boolean(quiz.assigned) }) };
   });
 });

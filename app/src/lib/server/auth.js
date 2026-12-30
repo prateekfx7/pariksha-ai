@@ -24,6 +24,8 @@ export async function verifyPassword(password, stored) {
   return timingSafeEqual(actual, Buffer.from(key, 'hex')) && Boolean(stored);
 }
 
+export const accountType = (value) => (value === 'trainer' ? 'trainer' : 'officer');
+
 export async function createSession(userId) {
   const token = randomBytes(32).toString('base64url');
   const expires = new Date(Date.now() + SESSION_DAYS * 86400000);
