@@ -1,88 +1,38 @@
 'use client';
-import { Menu, Search, Sun, Moon, LogOut, Zap } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { LogOut, Menu, Moon, Search, Sun } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 
 export default function Header() {
   const {
-    currentUser,
-    officers,
-    currentUserIndex,
-    switchOfficer,
-    searchQuery,
-    setSearchQuery,
-    theme,
-    toggleTheme,
-    toggleMobileSidebar,
-    logout,
+    currentUser, officers, currentUserIndex, switchOfficer, isDemo,
+    searchQuery, setSearchQuery, theme, toggleTheme, toggleMobileSidebar, logout,
   } = useApp();
+  const router = useRouter();
+  const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (
     <header className="header">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
-        <button
-          type="button"
-          className="mobile-menu-btn"
-          onClick={toggleMobileSidebar}
-          aria-label="Toggle menu"
-        >
-          <Menu size={20} />
-        </button>
+      <button type="button" className="mobile-menu-btn" onClick={toggleMobileSidebar} aria-label="Open menu"><Menu size={20} /></button>
 
-        <div className="header-search" style={{ maxWidth: 360, width: '100%' }}>
-          <Search size={16} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
-          <input
-            type="text"
-            placeholder="Search courses, quizzes, skills... ( / )"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search"
-          />
-        </div>
-      </div>
+      <form className="header-search" role="search" onSubmit={(e) => { e.preventDefault(); router.push('/quiz'); }}>
+        <Search size={17} aria-hidden="true" />
+        <input type="search" placeholder="Search tests" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} aria-label="Search tests" />
+      </form>
 
-      <div className="header-actions" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div className="xp-pill" title="Officer XP">
-          <Zap size={14} />
-          <span>{currentUser.xp || 0} XP</span>
-        </div>
-
-        <select
-          className="officer-select"
-          value={currentUserIndex}
-          onChange={(e) => switchOfficer(Number(e.target.value))}
-          aria-label="Switch demo officer"
-          title="Switch demo officer profile"
-        >
-          {officers.slice(0, 8).map((o, idx) => (
-            <option key={o.id} value={idx}>
-              {o.name} ({o.cadre})
-            </option>
-          ))}
-        </select>
-
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={toggleTheme}
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label="Toggle theme"
-        >
+      <div className="header-actions">
+        {isDemo ? (
+          <select className="officer-select" value={currentUserIndex} onChange={(e) => switchOfficer(Number(e.target.value))} aria-label="Demo officer">
+            {officers.slice(0, 8).map((o, i) => <option key={o.id} value={i}>{o.name}</option>)}
+            {currentUserIndex >= 8 && <option value={currentUserIndex}>{currentUser.name}</option>}
+          </select>
+        ) : (
+          <div className="who">{currentUser.name}<span>{currentUser.role}</span></div>
+        )}
+        <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={`Use ${nextTheme} theme`} title={`Use ${nextTheme} theme`}>
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-
-        <div className="user-avatar" title={`${currentUser.name} — ${currentUser.role}`}>
-          {currentUser.avatar || 'SO'}
-        </div>
-
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={logout}
-          title="Sign out"
-          aria-label="Sign out"
-        >
-          <LogOut size={18} />
-        </button>
+        <button type="button" className="icon-btn" onClick={() => logout().catch((err) => alert(err.message))} aria-label="Sign out" title="Sign out"><LogOut size={18} /></button>
       </div>
     </header>
   );

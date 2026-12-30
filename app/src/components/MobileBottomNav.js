@@ -6,8 +6,8 @@ import { LayoutDashboard, BookOpen, Sparkles, BrainCircuit, BarChart3 } from 'lu
 const NAV_TABS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/recommendations', label: 'Courses', icon: BookOpen },
-  { href: '/quiz-generator', label: 'Generate', icon: Sparkles },
-  { href: '/quiz', label: 'Quizzes', icon: BrainCircuit },
+  { href: '/quiz-generator', label: 'Make', icon: Sparkles },
+  { href: '/quiz', label: 'Tests', icon: BrainCircuit },
   { href: '/admin', label: 'Analytics', icon: BarChart3 },
 ];
 
@@ -29,7 +29,7 @@ export default function MobileBottomNav() {
               <Icon size={19} />
               {active && <span className="mobile-nav-indicator" />}
             </div>
-            <span className="mobile-nav-label" style={{ fontSize: 10 }}>
+            <span className="mobile-nav-label" style={{ fontSize: 12 }}>
               {label}
             </span>
           </Link>

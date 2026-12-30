@@ -1,292 +1,203 @@
 'use client';
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  officers,
-  initialOfficer,
-  initialUserSkills,
-  calculateGapScores,
-  getRecommendations,
-  sampleQuizzes,
-  skills,
+  officers, initialOfficer, initialUserSkills, calculateGapScores, getRecommendations, sampleQuizzes,
 } from '@/data/mockData';
-import { isSupabaseConfigured } from '@/lib/supabaseClient';
-import {
-  getProfile,
-  upsertProfile,
-  getOfficerSkills,
-  saveOfficerSkill,
-  getQuizzes,
-  createQuiz,
-  recordQuizAttempt,
-  getQuizAttempts,
-  getEnrolledCourses,
-  enrollInCourse,
-  getCurrentUserSession,
-  subscribeToAuthChanges,
-  signOutFromSupabase,
-} from '@/lib/supabaseService';
+import { api } from '@/lib/api';
+import { gradeAnswers, nextSkillLevel, xpForAttempt } from '@/lib/scoring';
 
 const AppContext = createContext(null);
+const DEMO_KEY = 'pariksha_demo';
 
-function generateSkillsForOfficer() {
-  const base = {};
-  skills.forEach((s) => {
-    base[s] = Math.floor(Math.random() * 50) + 20;
-  });
-  return base;
-}
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); return true; } catch { return false; } },
+  remove(key) { try { localStorage.removeItem(key); } catch { /* storage is blocked */ } },
+};
+
+const initials = (name) => (name || 'SO').split(/\s+/).map((n) => n[0]).join('').toUpperCase().slice(0, 2);
+const withAvatar = (user) => ({ ...user, avatar: initials(user.name) });
+const passthrough = (key, fallback) => fallback ?? key;
+
+const emptyState = {
+  user: withAvatar(initialOfficer), skills: { ...initialUserSkills }, quizzes: [], attempts: [], enrolled: [],
+};
 
 export function AppProvider({ children }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // 'loading' until the first session check finishes, then 'out', 'account' or 'demo'
+  const [mode, setMode] = useState('loading');
+  const [data, setData] = useState(emptyState);
+  const [server, setServer] = useState({ dbConfigured: false, serverKey: false });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [currentUserIndex, setCurrentUserIndex] = useState(0);
-  const [currentUser, setCurrentUser] = useState({ ...initialOfficer });
-  const [userSkills, setUserSkills] = useState({ ...initialUserSkills });
-  const [quizHistory, setQuizHistory] = useState([]);
-  const [generatedQuizzes, setGeneratedQuizzes] = useState([...sampleQuizzes]);
-  const [enrolledCourses, setEnrolledCourses] = useState([]);
-  const [apiKey, setApiKey] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        return localStorage.getItem('pariksha_gemini_key') || process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
-      } catch {}
-    }
-    return process.env.NEXT_PUBLIC_GEMINI_API_KEY || '';
-  });
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem('pariksha_theme');
-        if (saved === 'light' || saved === 'dark') return saved;
-      } catch {}
-    }
-    return 'dark';
-  });
+  const [apiKey, setApiKey] = useState('');
+  const [theme, setTheme] = useState('light');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const t = useCallback((key, fallback) => fallback ?? key, []);
-  const tSkill = useCallback((skillName) => skillName, []);
-
-  // Sync theme attribute on mount/change
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  const hydrateFromSupabase = useCallback(async (email) => {
-    if (!isSupabaseConfigured || !email) return;
-    try {
-      const [profile, dbSkills, dbQuizzes, dbAttempts, dbEnrolled] = await Promise.all([
-        getProfile(email),
-        getOfficerSkills(email),
-        getQuizzes(),
-        getQuizAttempts(email),
-        getEnrolledCourses(email),
-      ]);
-
-      if (profile) {
-        setCurrentUser({
-          id: profile.id || 1,
-          name: profile.name || 'Officer',
-          email: profile.email,
-          role: profile.role || 'Statistical Officer',
-          department: profile.department || 'Census Operations',
-          cadre: profile.cadre || 'SSS',
-          avatar: profile.avatar || 'SO',
-          xp: profile.xp || 0,
-          streak: profile.streak || 0,
-        });
-      }
-      if (dbSkills && Object.keys(dbSkills).length > 0) {
-        setUserSkills((prev) => ({ ...prev, ...dbSkills }));
-      }
-      if (dbQuizzes?.length > 0) {
-        const sampleIds = new Set(sampleQuizzes.map((q) => q.id));
-        const custom = dbQuizzes.filter((q) => !sampleIds.has(q.id));
-        setGeneratedQuizzes([...custom, ...sampleQuizzes]);
-      }
-      if (dbAttempts?.length > 0) {
-        setQuizHistory(dbAttempts);
-      }
-      if (dbEnrolled?.length > 0) {
-        setEnrolledCourses(dbEnrolled);
-      }
-    } catch (err) {
-      console.warn('Supabase hydration fallback:', err);
-    }
+  const adopt = useCallback((state, nextMode) => {
+    setData({
+      user: withAvatar(state.user),
+      skills: { ...initialUserSkills, ...state.skills },
+      quizzes: state.quizzes || [],
+      attempts: state.attempts || [],
+      enrolled: state.enrolled || [],
+    });
+    setMode(nextMode);
   }, []);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    getCurrentUserSession().then((session) => {
-      if (session?.user) {
-        setIsLoggedIn(true);
-        hydrateFromSupabase(session.user.email);
-      }
-    });
-    const unsub = subscribeToAuthChanges((event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
-        setIsLoggedIn(true);
-        hydrateFromSupabase(session.user.email);
-      } else if (event === 'SIGNED_OUT') {
-        setIsLoggedIn(false);
-      }
-    });
-    return () => unsub();
-  }, [hydrateFromSupabase]);
+    let active = true;
+    (async () => {
+      const savedTheme = store.get('pariksha_theme') === 'dark' ? 'dark' : 'light';
+      const savedKey = store.get('pariksha_gemini_key') || '';
+      let me = null;
+      try { me = await api('/api/me'); } catch { /* offline: the demo still works */ }
+      if (!active) return;
+      setTheme(savedTheme);
+      setApiKey(savedKey);
+      if (me) setServer({ dbConfigured: me.dbConfigured, serverKey: me.serverKey });
+      if (me?.user) return adopt(me, 'account');
+      try {
+        const demo = JSON.parse(store.get(DEMO_KEY));
+        if (demo?.user) return adopt(demo, 'demo');
+      } catch { store.remove(DEMO_KEY); }
+      setMode('out');
+    })();
+    return () => { active = false; };
+  }, [adopt]);
+
+  useEffect(() => {
+    if (mode !== 'loading') document.documentElement.setAttribute('data-theme', theme);
+  }, [theme, mode]);
+
+  // Demo data lives only in this browser.
+  useEffect(() => {
+    if (mode === 'demo') store.set(DEMO_KEY, JSON.stringify(data));
+  }, [mode, data]);
+
+  const login = useCallback(async (credentials) => {
+    adopt(await api('/api/auth/login', { body: credentials }), 'account');
+  }, [adopt]);
+
+  const signup = useCallback(async (details) => {
+    adopt(await api('/api/auth/signup', { body: details }), 'account');
+  }, [adopt]);
+
+  const startDemo = useCallback(() => {
+    adopt({
+      user: { ...officers[0] },
+      skills: { 'Survey Design': 62, 'GIS & Spatial Analysis': 28, 'Data Science & Analytics': 51, 'AI & Machine Learning': 34, 'Statistical Methods': 70, 'Data Governance': 46 },
+    }, 'demo');
+  }, [adopt]);
+
+  const logout = useCallback(async () => {
+    if (mode === 'account') await api('/api/auth/logout', { method: 'POST' });
+    store.remove(DEMO_KEY);
+    setData(emptyState);
+    setMode('out');
+  }, [mode]);
+
+  const switchOfficer = useCallback((index) => {
+    if (mode !== 'demo' || !officers[index]) return;
+    setData((d) => ({ ...d, user: { ...officers[index] } }));
+  }, [mode]);
+
+  const updateUserProfile = useCallback(async (updates) => {
+    if (mode === 'account') await api('/api/me', { method: 'PATCH', body: updates });
+    setData((d) => ({ ...d, user: withAvatar({ ...d.user, ...updates }) }));
+  }, [mode]);
+
+  const resetToZero = useCallback(async () => {
+    if (mode === 'account') await api('/api/me', { method: 'DELETE' });
+    setData((d) => ({ ...d, user: { ...d.user, xp: 0 }, skills: { ...initialUserSkills }, attempts: [], enrolled: [] }));
+  }, [mode]);
+
+  const saveQuiz = useCallback(async (quiz) => {
+    const saved = mode === 'account'
+      ? await api('/api/quizzes', { body: quiz })
+      : {
+        ...quiz,
+        id: `demo-${crypto.randomUUID()}`,
+        difficulty: 'Mixed',
+        questionCount: quiz.questions.length,
+        questions: quiz.questions.map((q, i) => ({ id: i + 1, ...q })),
+        createdAt: new Date().toISOString(),
+      };
+    setData((d) => ({ ...d, quizzes: [saved, ...d.quizzes] }));
+    return saved;
+  }, [mode]);
+
+  // answers[i] is the chosen option for question i, or null
+  const submitAttempt = useCallback(async (quiz, answers) => {
+    let result;
+    if (mode === 'account') {
+      result = await api('/api/attempts', { body: { quizId: quiz.id, answers } });
+    } else {
+      const total = quiz.questions.length;
+      const correct = gradeAnswers(quiz.questions, answers);
+      const scorePercent = Math.round((correct / total) * 100);
+      const previousLevel = data.skills[quiz.skill] || 0;
+      result = {
+        attempt: {
+          id: crypto.randomUUID(), quizId: quiz.id, quizTitle: quiz.title, skill: quiz.skill,
+          score: correct, totalQuestions: total, scorePercent, completedAt: new Date().toISOString(),
+        },
+        previousLevel,
+        level: nextSkillLevel(previousLevel, (correct / total) * 100, total),
+        xp: (data.user.xp || 0) + xpForAttempt(correct),
+      };
+    }
+    setData((d) => ({
+      ...d,
+      user: { ...d.user, xp: result.xp },
+      skills: { ...d.skills, [quiz.skill]: result.level },
+      attempts: [result.attempt, ...d.attempts],
+    }));
+    return result;
+  }, [mode, data]);
+
+  const enrollCourse = useCallback(async (courseId) => {
+    if (mode === 'account') await api('/api/enrollments', { body: { courseId } });
+    setData((d) => (d.enrolled.includes(courseId) ? d : { ...d, enrolled: [...d.enrolled, courseId] }));
+  }, [mode]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('pariksha_theme', next);
-      } catch {}
+      store.set('pariksha_theme', next);
       return next;
     });
   }, []);
 
-  const toggleMobileSidebar = useCallback(() => {
-    setMobileSidebarOpen((prev) => !prev);
-  }, []);
-
   const saveApiKey = useCallback((key) => {
     setApiKey(key);
-    try {
-      localStorage.setItem('pariksha_gemini_key', key);
-    } catch {}
+    if (key) store.set('pariksha_gemini_key', key);
+    else store.remove('pariksha_gemini_key');
   }, []);
 
-  const login = useCallback((userData) => {
-    if (userData) {
-      const initials = (userData.name || 'SO')
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2);
-
-      const newUser = {
-        ...initialOfficer,
-        ...userData,
-        avatar: userData.avatar || initials,
-        xp: userData.xp ?? 0,
-        streak: userData.streak ?? 1,
-      };
-      setCurrentUser(newUser);
-      setUserSkills({ ...initialUserSkills });
-
-      if (isSupabaseConfigured && userData.email) {
-        hydrateFromSupabase(userData.email);
-        if (userData.isNewSignup) {
-          upsertProfile(newUser);
-        }
-      }
-    }
-    setIsLoggedIn(true);
-  }, [hydrateFromSupabase]);
-
-  const logout = useCallback(() => {
-    if (isSupabaseConfigured) signOutFromSupabase();
-    setIsLoggedIn(false);
-  }, []);
-
-  const switchOfficer = useCallback((index) => {
-    const officer = officers[index];
-    if (!officer) return;
-    setCurrentUserIndex(index);
-    setCurrentUser(officer);
-    setUserSkills(generateSkillsForOfficer());
-  }, []);
-
-  const resetToZero = useCallback(() => {
-    setCurrentUser({ ...initialOfficer });
-    setUserSkills({ ...initialUserSkills });
-    setQuizHistory([]);
-    setEnrolledCourses([]);
-  }, []);
-
-  const updateUserProfile = useCallback((updates) => {
-    setCurrentUser((prev) => {
-      const updated = { ...prev, ...updates };
-      if (isSupabaseConfigured && updated.email) upsertProfile(updated);
-      return updated;
-    });
-  }, []);
-
-  const gapData = calculateGapScores(userSkills, currentUser.role);
-  const recommendations = getRecommendations(gapData.gapList);
-
-  const updateSkillAfterQuiz = useCallback((skillName, scorePercent) => {
-    setUserSkills((prev) => {
-      const current = prev[skillName] || 0;
-      const gain = Math.round((scorePercent / 100) * 18);
-      const nextVal = Math.min(95, current + Math.max(3, gain));
-      if (isSupabaseConfigured && currentUser?.email) {
-        saveOfficerSkill(currentUser.email, skillName, nextVal);
-      }
-      return { ...prev, [skillName]: nextVal };
-    });
-    setCurrentUser((prev) => {
-      const updated = { ...prev, xp: prev.xp + Math.round(scorePercent * 1.5) };
-      if (isSupabaseConfigured && updated.email) upsertProfile(updated);
-      return updated;
-    });
-  }, [currentUser.email]);
-
-  const addQuizResult = useCallback((result) => {
-    setQuizHistory((prev) => [result, ...prev]);
-    if (isSupabaseConfigured && currentUser?.email) {
-      recordQuizAttempt(currentUser.email, result);
-    }
-  }, [currentUser.email]);
-
-  const addGeneratedQuiz = useCallback((quiz) => {
-    setGeneratedQuizzes((prev) => [quiz, ...prev]);
-    if (isSupabaseConfigured) createQuiz(quiz);
-  }, []);
-
-  const enrollCourse = useCallback((courseId) => {
-    setEnrolledCourses((prev) => {
-      if (prev.includes(courseId)) return prev;
-      if (isSupabaseConfigured && currentUser?.email) {
-        enrollInCourse(currentUser.email, courseId);
-      }
-      return [...prev, courseId];
-    });
-  }, [currentUser.email]);
+  const gapData = useMemo(() => calculateGapScores(data.skills, data.user.role), [data.skills, data.user.role]);
+  const recommendations = useMemo(() => getRecommendations(gapData.gapList), [gapData]);
+  const generatedQuizzes = useMemo(() => [...data.quizzes, ...sampleQuizzes], [data.quizzes]);
 
   return (
     <AppContext.Provider
       value={{
-        isLoggedIn,
-        login,
-        logout,
+        ready: mode !== 'loading',
+        isLoggedIn: mode === 'account' || mode === 'demo',
+        isDemo: mode === 'demo',
+        ...server,
+        login, signup, startDemo, logout,
         mobileSidebarOpen,
-        toggleMobileSidebar,
-        currentUser,
-        currentUserIndex,
-        switchOfficer,
-        resetToZero,
-        updateUserProfile,
-        officers,
-        userSkills,
-        gapData,
-        recommendations,
-        quizHistory,
-        addQuizResult,
-        updateSkillAfterQuiz,
-        generatedQuizzes,
-        addGeneratedQuiz,
-        enrolledCourses,
-        enrollCourse,
-        apiKey,
-        saveApiKey,
-        theme,
-        toggleTheme,
-        searchQuery,
-        setSearchQuery,
-        t,
-        tSkill,
+        toggleMobileSidebar: () => setMobileSidebarOpen((v) => !v),
+        currentUser: data.user,
+        currentUserIndex: Math.max(0, officers.findIndex((o) => o.id === data.user.id)),
+        officers, switchOfficer, updateUserProfile, resetToZero,
+        userSkills: data.skills, gapData, recommendations,
+        quizHistory: data.attempts,
+        generatedQuizzes, saveQuiz, submitAttempt,
+        enrolledCourses: data.enrolled, enrollCourse,
+        aiAvailable: Boolean(apiKey) || (server.serverKey && mode === 'account'),
+        apiKey, saveApiKey, theme, toggleTheme, searchQuery, setSearchQuery,
+        t: passthrough, tSkill: passthrough,
       }}
     >
       {children}

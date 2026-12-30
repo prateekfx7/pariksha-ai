@@ -1,26 +1,16 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Play, Clock, Award, BrainCircuit, Search, Filter, CheckCircle2, Zap, Sparkles, X, Layers, Mic } from 'lucide-react';
+import { useState } from 'react';
+import { Play, Clock, Award, BrainCircuit, Zap, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import Link from 'next/link';
+import { skills } from '@/data/mockData';
 
 export default function QuizListPage() {
-  const { generatedQuizzes, quizHistory, t, tSkill } = useApp();
-  const [animateIn, setAnimateIn] = useState(false);
+  const { generatedQuizzes, quizHistory, t, tSkill, searchQuery: searchFilter, setSearchQuery: setSearchFilter } = useApp();
   const [selectedSkill, setSelectedSkill] = useState('All');
   const [selectedDifficulty, setSelectedDifficulty] = useState('All');
-  const [searchFilter, setSearchFilter] = useState('');
 
-  useEffect(() => {
-    setAnimateIn(true);
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const q = params.get('search') || params.get('q');
-      if (q) setSearchFilter(q);
-    }
-  }, []);
-
-  const skillsList = ['All', 'Survey Design', 'Data Science & Analytics', 'Official Statistics', 'Economic Statistics', 'GIS & Spatial Analysis'];
+  const skillsList = ['All', ...skills];
 
   // Check if a quiz was completed in quizHistory
   const isQuizCompleted = (quizId) => {
@@ -42,36 +32,10 @@ export default function QuizListPage() {
   };
 
   return (
-    <div className={animateIn ? 'fade-in' : ''}>
-      {/* Quiz Hub Tab Navigation */}
-      <div className="card mb-6" style={{
-        padding: '4px', background: 'var(--bg-surface)',
-        display: 'flex', gap: 4, borderRadius: 'var(--radius-lg)',
-        overflowX: 'auto', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none'
-      }}>
-        <Link href="/quiz" style={{
-          flex: 1, padding: '10px 14px', borderRadius: 'var(--radius-md)',
-          textAlign: 'center', fontWeight: 700, fontSize: 13, textDecoration: 'none',
-          background: 'var(--primary)', color: '#fff', transition: 'all 150ms ease',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap',
-        }}>
-          <Play size={14} /> {t('tab_take_quiz', 'Quizzes')}
-        </Link>
-        <Link href="/quiz-generator" style={{
-          flex: 1, padding: '10px 14px', borderRadius: 'var(--radius-md)',
-          textAlign: 'center', fontWeight: 600, fontSize: 13, textDecoration: 'none',
-          background: 'transparent', color: 'var(--text-secondary)', transition: 'all 150ms ease',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, whiteSpace: 'nowrap',
-        }}>
-          <Sparkles size={14} /> {t('tab_gen_quiz', 'AI Generator')}
-        </Link>
-      </div>
-
-      <div className="section-header mb-6">
-        <div>
-          <h1 className="section-title">{t('quiz_page_title', 'Assessment & Diagnostic Quizzes')}</h1>
-          <p className="section-subtitle">{t('quiz_page_subtitle', 'Validate your statistical competencies, close diagnostic skill gaps, and earn iGOT-recognized XP')}</p>
-        </div>
+    <div>
+      <div className="flex-between mb-6" style={{ flexWrap: 'wrap', gap: 14 }}>
+        <h1 className="page-title">Tests</h1>
+        <Link href="/quiz-generator" className="btn-primary">Make a test</Link>
       </div>
 
       {/* Quiz History Summary */}
@@ -81,21 +45,14 @@ export default function QuizListPage() {
             <div className="stat-icon orange"><Award size={22} /></div>
             <div className="stat-content">
               <h3>{quizHistory.length}</h3>
-              <p>{t('quiz_quizzes_completed', 'Quizzes Completed')}</p>
+              <p>Tests completed</p>
             </div>
           </div>
           <div className="stat-card">
             <div className="stat-icon green"><Award size={22} /></div>
             <div className="stat-content">
               <h3>{Math.round(quizHistory.reduce((s, q) => s + q.scorePercent, 0) / quizHistory.length)}%</h3>
-              <p>Average Score</p>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon blue"><Clock size={22} /></div>
-            <div className="stat-content">
-              <h3>{quizHistory.reduce((s, q) => s + Math.ceil(q.totalQuestions * 1.5), 0)} min</h3>
-              <p>Time Invested</p>
+              <p>Average score</p>
             </div>
           </div>
         </div>
@@ -125,6 +82,7 @@ export default function QuizListPage() {
               <option value="Easy">Easy</option>
               <option value="Medium">Medium</option>
               <option value="Hard">Hard</option>
+              <option value="Mixed">Mixed</option>
             </select>
           </div>
         </div>
@@ -191,7 +149,7 @@ export default function QuizListPage() {
                   <Clock size={14} /> ~{Math.ceil(quiz.questionCount * 1.5)} {t('quiz_duration', 'min')}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--warning)' }}>
-                  <Zap size={14} /> +{quiz.questionCount * 30} XP
+                  <Zap size={14} /> up to {quiz.questionCount * 10} XP
                 </span>
               </div>
 
@@ -204,7 +162,7 @@ export default function QuizListPage() {
                   </div>
                 ) : (
                   <Link href={`/quiz/${quiz.id}`} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-                    <Play size={16} /> {t('quiz_start_btn', 'Start Assessment')}
+                    <Play size={16} /> {t('quiz_start_btn', 'Start test')}
                   </Link>
                 )}
               </div>
@@ -216,8 +174,8 @@ export default function QuizListPage() {
       {filteredQuizzes.length === 0 && (
         <div className="empty-state">
           <BrainCircuit size={48} />
-          <h3>No matching assessments found</h3>
-          <p>Try clearing your filters or generate a custom quiz with the AI Quiz Generator.</p>
+          <h3>No tests match</h3>
+          <p>Try clearing your filters or make a test from a document.</p>
           <button className="btn btn-outline mt-4" onClick={resetFilters}>
             Reset Filters
           </button>

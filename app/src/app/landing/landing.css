@@ -1,0 +1,90 @@
+.lp { --edge: clamp(20px, 5vw, 80px); background: var(--bg-surface); font-size: 18px; }
+.lp-nav { display: flex; align-items: center; gap: 28px; padding: 16px var(--edge); }
+.lp-nav nav { display: flex; gap: 26px; margin-left: auto; font-size: 17px; }
+.lp-nav nav a:hover { color: var(--primary); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); min-height: min(760px, calc(100svh - 76px)); }
+.hero-copy { padding: 40px 32px 72px var(--edge); align-self: center; }
+.hero h1 { font-size: clamp(42px, 5.6vw, 92px); font-weight: 600; line-height: 0.95; letter-spacing: -0.03em; }
+.hero-copy p { font-size: clamp(18px, 1.5vw, 22px); color: var(--text-secondary); margin: 24px 0 28px; max-width: 30ch; }
+.lp .btn-primary { font-size: 18px; padding: 13px 26px; }
+.hero-sheet { background: var(--sheet); display: flex; align-items: center; justify-content: center; padding: 28px 20px; overflow: hidden; }
+.hero-sheet .omr { flex-wrap: nowrap; gap: clamp(12px, 1.7vw, 30px); font-size: 11px; }
+.hero-sheet .omr-dot { width: clamp(15px, 1.4vw, 20px); height: clamp(15px, 1.4vw, 20px); }
+
+.band { padding: clamp(64px, 8vw, 116px) var(--edge); }
+.band h2, .close h2 { font-size: clamp(32px, 4vw, 56px); font-weight: 600; line-height: 1.04; letter-spacing: -0.02em; max-width: 18ch; }
+.lead { color: var(--text-secondary); margin-top: 12px; }
+
+.try { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); margin-top: 44px; align-items: start; }
+.try blockquote { font-size: clamp(24px, 2.6vw, 38px); line-height: 1.3; }
+.try blockquote footer { font-size: 16px; color: var(--text-secondary); margin-top: 18px; }
+.try mark { background: var(--pen); color: var(--pen-ink); padding: 0 8px; border-radius: 4px; }
+.gap-word { display: inline-block; width: 3.6em; border-bottom: 3px solid var(--primary); }
+.try-q { font-size: 21px; font-weight: 500; margin-bottom: 16px; }
+.try-result { margin-top: 14px; min-height: 32px; font-size: 17px; }
+
+.steps { background: var(--bg-base); }
+.steps ol { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 44px; }
+.steps h3 { font-size: 22px; font-weight: 600; line-height: 1.2; margin-bottom: 8px; }
+.steps p { color: var(--text-secondary); }
+
+.limit { background: var(--pen); color: var(--pen-ink); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 80px); }
+.limit-num { font-size: clamp(150px, 26vw, 400px); font-weight: 600; line-height: 0.78; letter-spacing: -0.06em; }
+.limit p:not(.limit-num) { margin-top: 18px; max-width: 46ch; font-size: 20px; }
+
+.lp figure { margin-top: 32px; }
+.lp figcaption { font-size: 16px; color: var(--text-secondary); margin-top: 16px; }
+.role-pick { display: inline-flex; align-items: center; gap: 12px; }
+.role-pick span { white-space: nowrap; }
+.lp .rail { font-size: 19px; padding: 13px 0; grid-template-columns: minmax(210px, 1fr) minmax(90px, 3fr) 84px 100px; }
+.lp .rail-track { height: 18px; }
+
+.split { background: var(--sheet); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.split > div > p { margin-top: 18px; max-width: 40ch; }
+.lp .weight { margin: 0; }
+.weight-out { display: flex; align-items: center; gap: 24px; }
+.weight-out output { font-size: clamp(90px, 11vw, 160px); font-weight: 600; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; min-width: 1.15em; }
+.weight input { width: 100%; height: 44px; padding: 0; border: 0; background: none; accent-color: var(--primary-fill); margin-top: 18px; }
+.weight-ends { display: flex; justify-content: space-between; font-size: 16px; color: var(--text-secondary); }
+
+.course-table { width: 100%; border-collapse: collapse; margin-top: 32px; text-align: left; }
+.course-table th, .course-table td { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--border); }
+.course-table thead th { font-weight: 400; color: var(--text-secondary); font-size: 16px; }
+.course-table tbody th { font-weight: 600; font-size: 20px; }
+
+.data-list { margin-top: 36px; }
+.data-list div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; padding: 22px 0; border-top: 1px solid var(--border); }
+.data-list dt { font-weight: 600; font-size: 22px; }
+.data-list dd { max-width: 58ch; font-size: 20px; }
+
+.faq { background: var(--bg-base); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 40px; }
+.faq details { border-bottom: 1px solid var(--border); }
+.faq summary { cursor: pointer; padding: 18px 0; font-size: 21px; font-weight: 500; }
+.faq details p { padding: 0 0 20px; max-width: 62ch; color: var(--text-secondary); }
+
+.close { padding: clamp(72px, 10vw, 150px) var(--edge); }
+.close .btn-primary { margin-top: 28px; }
+.lp-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding: 26px var(--edge); border-top: 1px solid var(--border); font-size: 16px; color: var(--text-secondary); }
+
+@media (max-width: 900px) {
+  .lp-nav nav { display: none; }
+  .lp-nav > a:last-child { margin-left: auto; }
+  .hero, .try, .split, .faq { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 0; }
+  .hero-copy { padding: 32px var(--edge) 40px; }
+  .hero-sheet { justify-content: flex-start; padding: 24px var(--edge); }
+  .hero-sheet .omr-dot { width: 17px; height: 17px; }
+  .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .steps ol, .limit, .data-list div { grid-template-columns: minmax(0, 1fr); }
+  .data-list div { gap: 6px; }
+  .lp .rail { grid-template-columns: 1fr auto; font-size: 17px; padding: 9px 0; }
+  .role-pick { display: grid; gap: 6px; }
+  .weight-out { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .course-table thead { display: none; }
+  .course-table tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .course-table tbody th { display: block; padding: 0; border: 0; }
+  .course-table td { display: inline-block; padding: 4px 14px 0 0; border: 0; font-size: 16px; color: var(--text-secondary); }
+}

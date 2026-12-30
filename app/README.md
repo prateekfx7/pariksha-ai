@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pariksha AI
 
-## Getting Started
+Upload a PDF, get up to 100 multiple-choice questions from it, take the test and see your skill gaps.
+Next.js app with a PostgreSQL database. The product spec is in [docs/PRD.md](../docs/PRD.md).
 
-First, run the development server:
+## Set up
+
+You need Node 20 or later and a PostgreSQL database.
 
 ```bash
+npm install
+cp env.example .env.local   # then set DATABASE_URL and, optionally, GEMINI_API_KEY
+npm run db:setup            # creates the tables, safe to run again
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **No `DATABASE_URL`:** accounts are off. The demo still works and saves in the browser.
+- **No `GEMINI_API_KEY`:** the app makes fill-in-the-blank questions from the document's own sentences. An officer can also add a personal key in Settings.
+- **With a key:** document text is sent to Google. Do not use it for restricted documents. Google may use free-tier data to improve its products.
+- `GENERATION_DAILY_LIMIT` caps the questions each officer can make per day with the shared key.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Production must run over HTTPS, because the sign-in cookie is `Secure`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Moving from Supabase
 
-## Learn More
+Old Supabase data is not copied. Export it before you close that project if you need it. Passwords cannot be moved, so officers create new accounts.
 
-To learn more about Next.js, take a look at the following resources:
+## Tests
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This runs the unit tests and skips the API tests. To run those too, start the mock Gemini server and a production build against an empty test database, each in its own terminal:
 
-## Deploy on Vercel
+```bash
+PORT=4010 node tests/mock-gemini.mjs
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run build
+GEMINI_API_KEY=mock GEMINI_BASE_URL=http://127.0.0.1:4010 GENERATION_DAILY_LIMIT=100 INSECURE_COOKIES=1 npx next start -p 3107
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+TEST_BASE_URL=http://localhost:3107 npm test
+```
+
+The tests add users to the database, so never point them at the real one.
