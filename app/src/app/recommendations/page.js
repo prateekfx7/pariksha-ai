@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Clock, BookOpen, BarChart2, Filter, TrendingUp, Award, ArrowUpRight, CheckCircle2, Search, X, Play, Check, Zap, Terminal, ShieldCheck, ChevronRight, Compass } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { skills } from '@/data/mockData';
@@ -10,7 +10,6 @@ export default function RecommendationsPage() {
   const [filterSkill, setFilterSkill] = useState('all');
   const [filterType, setFilterType] = useState('all'); // all, priority, enrolled
   const [searchQuery, setSearchQuery] = useState('');
-  const [animateIn, setAnimateIn] = useState(false);
   const [enrollToast, setEnrollToast] = useState(null);
   const [selectedCourse, setSelectedCourse] = useState(null);
 
@@ -19,21 +18,16 @@ export default function RecommendationsPage() {
   const [activeWeek, setActiveWeek] = useState(1);
   const [showWeakTopicModal, setShowWeakTopicModal] = useState(false);
 
-  useEffect(() => {
-    setAnimateIn(true);
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const q = params.get('q') || params.get('search');
-      if (q) setSearchQuery(q);
-    }
-  }, []);
-
   const topGaps = gapData.gapList.slice(0, 3);
 
-  const handleEnroll = (course) => {
-    enrollCourse(course.id);
-    setEnrollToast(course.title);
-    setTimeout(() => setEnrollToast(null), 3000);
+  const handleEnroll = async (course) => {
+    try {
+      await enrollCourse(course.id);
+      setEnrollToast({ ok: true, text: `${course.title} is in your learning plan.` });
+    } catch (err) {
+      setEnrollToast({ ok: false, text: err.message });
+    }
+    setTimeout(() => setEnrollToast(null), 4000);
   };
 
   const filtered = recommendations.filter(course => {
@@ -49,29 +43,25 @@ export default function RecommendationsPage() {
   });
 
   return (
-    <div className={animateIn ? 'fade-in' : ''} style={{ paddingBottom: 40 }}>
+    <div style={{ paddingBottom: 40 }}>
       {/* Toast Notification */}
       {enrollToast && (
         <div style={{
           position: 'fixed', top: 76, right: 16, left: 'auto', zIndex: 999,
-          background: 'var(--bg-card)', border: '1px solid var(--success)',
+          background: 'var(--bg-card)', border: `1px solid var(--${enrollToast.ok ? 'success' : 'error'})`,
           borderRadius: 'var(--radius-lg)', padding: '12px 16px',
           display: 'flex', alignItems: 'center', gap: 10,
           boxShadow: 'var(--shadow-lg)', animation: 'fadeInUp 0.3s ease-out',
           maxWidth: 'calc(100vw - 32px)',
         }}>
-          <CheckCircle2 size={20} style={{ color: 'var(--success)', flexShrink: 0 }} />
-          <div>
-            <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--success)' }}>Enrolled Successfully!</p>
-            <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{enrollToast} added to your learning plan.</p>
-          </div>
+          <p role="status" style={{ fontSize: 15 }}>{enrollToast.text}</p>
         </div>
       )}
 
       <div className="section-header mb-6">
         <div>
-          <h1 className="section-title">{t('learn_page_title', 'Personalized iGOT Learning Pathways')}</h1>
-          <p className="section-subtitle">{t('learn_page_subtitle', 'Curated iGOT courses ranked by your competency skill gaps')}</p>
+          <h1 className="section-title">{t('learn_page_title', 'Courses for your gaps')}</h1>
+          <p className="section-subtitle">{t('learn_page_subtitle', 'Sample course catalogue, ranked by your largest skill gaps')}</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="tag tag-easy" style={{ fontSize: 12, padding: '6px 12px' }}>
@@ -105,18 +95,15 @@ export default function RecommendationsPage() {
       {/* Competency Gap Learning Path Engine (Problems #7, #8, #13, Opportunity #3) */}
       <div className="card mb-6" style={{
         padding: 22,
-        background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(20, 24, 33, 0.3) 100%)',
-        border: '1px solid rgba(59, 130, 246, 0.25)',
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border)',
         borderRadius: 'var(--radius-lg)'
       }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 16 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
               <span className="tag tag-priority" style={{ fontSize: 11 }}>
-                <Compass size={12} /> AI Learning Path Engine
-              </span>
-              <span className="tag tag-easy" style={{ fontSize: 11 }}>
-                Problems #7, #8 & #13 Resolution
+                <Compass size={12} /> Four-week plan
               </span>
             </div>
             <h2 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 4px', color: 'var(--text-primary)' }}>
@@ -167,8 +154,8 @@ export default function RecommendationsPage() {
           {[
             { week: 1, title: 'Week 1: Core Circulars', desc: 'MoSPI Guidelines & Neyman sample allocation rules', hours: timeBudget === '10' ? '1.2 hrs' : '3.5 hrs' },
             { week: 2, title: 'Week 2: Field Protocols', desc: 'CAPI validation scripts & non-response mitigation', hours: timeBudget === '10' ? '1.2 hrs' : '3.5 hrs' },
-            { week: 3, title: 'Week 3: Weak-Topic Revision', desc: 'Built-in practice mode & explanation drills (Problem #13)', hours: timeBudget === '10' ? '1.5 hrs' : '4.0 hrs', highlight: true },
-            { week: 4, title: 'Week 4: Karmayogi Exam', desc: 'Proctored CAT assessment & QR certificate sealing', hours: timeBudget === '10' ? '1.0 hr' : '2.5 hrs' }
+            { week: 3, title: 'Week 3: Weak-Topic Revision', desc: 'Built-in practice mode & explanation drills', hours: timeBudget === '10' ? '1.5 hrs' : '4.0 hrs', highlight: true },
+            { week: 4, title: 'Week 4: Final test', desc: 'Take a full test on your weakest skill', hours: timeBudget === '10' ? '1.0 hr' : '2.5 hrs' }
           ].map((m) => (
             <div
               key={m.week}
@@ -176,14 +163,14 @@ export default function RecommendationsPage() {
               style={{
                 padding: 12,
                 borderRadius: 'var(--radius-md)',
-                background: activeWeek === m.week ? 'rgba(59, 130, 246, 0.15)' : 'var(--bg-card)',
-                border: activeWeek === m.week ? '1.5px solid #3b82f6' : '1px solid var(--border)',
+                background: activeWeek === m.week ? 'var(--bg-elevated)' : 'var(--bg-card)',
+                border: activeWeek === m.week ? '1.5px solid var(--pen)' : '1px solid var(--border)',
                 cursor: 'pointer',
                 transition: 'all 150ms ease'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: activeWeek === m.week ? '#3b82f6' : 'var(--text-tertiary)' }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: activeWeek === m.week ? 'var(--pen)' : 'var(--text-tertiary)' }}>
                   {m.title}
                 </span>
                 <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 4, background: 'var(--bg-elevated)', color: 'var(--text-secondary)' }}>
@@ -211,7 +198,7 @@ export default function RecommendationsPage() {
               className="btn btn-outline btn-sm"
               style={{ color: 'var(--primary)', borderColor: 'var(--primary)', fontWeight: 700 }}
             >
-              <BookOpen size={13} /> Built-in Practice Mode (Problem #13)
+              <BookOpen size={13} /> Built-in Practice Mode
             </button>
             <Link href="/quiz" className="btn btn-primary btn-sm">
               <Play size={13} /> Take Diagnostic Quiz
@@ -220,7 +207,7 @@ export default function RecommendationsPage() {
         </div>
       </div>
 
-      {/* Weak-Topic Revision Modal Dialog (Problem #13) */}
+      {/* Weak-Topic Revision Modal Dialog */}
       {showWeakTopicModal && (
         <div className="modal-overlay" onClick={() => setShowWeakTopicModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: 'clamp(18px, 4vw, 28px)', maxWidth: 680 }}>
@@ -229,9 +216,6 @@ export default function RecommendationsPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <span className="tag tag-easy" style={{ fontSize: 11 }}>
                     <ShieldCheck size={12} /> Built-in Practice Mode
-                  </span>
-                  <span className="tag" style={{ fontSize: 11, background: 'var(--bg-elevated)' }}>
-                    Problem #13 Solution
                   </span>
                 </div>
                 <h2 style={{ fontSize: 19, fontWeight: 800, margin: 0 }}>

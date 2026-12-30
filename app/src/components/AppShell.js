@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
@@ -8,14 +8,8 @@ import LoginPage from '@/components/LoginPage';
 import MobileBottomNav from '@/components/MobileBottomNav';
 
 export default function AppShell({ children }) {
-  const { isLoggedIn, login, mobileSidebarOpen, toggleMobileSidebar } = useApp();
+  const { ready, isLoggedIn, isDemo, logout, mobileSidebarOpen, toggleMobileSidebar } = useApp();
   const pathname = usePathname();
-  const router = useRouter();
-
-  const handleLogin = (userData) => {
-    login(userData);
-    router.push('/dashboard');
-  };
 
   useEffect(() => {
     const handleGlobalKeys = (e) => {
@@ -40,13 +34,9 @@ export default function AppShell({ children }) {
 
   const isPublicRoute = pathname === '/landing' || pathname === '/';
 
-  if (!isLoggedIn && !isPublicRoute) {
-    return <LoginPage onLogin={handleLogin} />;
-  }
-
-  if (isPublicRoute) {
-    return <div className="public-layout">{children}</div>;
-  }
+  if (isPublicRoute) return <div className="public-layout">{children}</div>;
+  if (!ready) return <div className="boot" role="status">Loading…</div>;
+  if (!isLoggedIn) return <LoginPage />;
 
   return (
     <div className="app-layout">
@@ -54,6 +44,11 @@ export default function AppShell({ children }) {
       <Sidebar />
       <div className="main-content">
         <Header />
+        {isDemo && (
+          <div className="demo-bar">
+            You are using the demo. Work is saved only in this browser. <button type="button" onClick={logout}>Leave demo</button>
+          </div>
+        )}
         <main className="page-content">{children}</main>
       </div>
       <MobileBottomNav />

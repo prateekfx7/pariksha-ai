@@ -3,3 +3,6 @@ skills-lock.json
 node_modules/
 .next/
 .DS_Store
+
+# Locally installed agent skills
+.claude/skills/

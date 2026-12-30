@@ -15,8 +15,8 @@ import { useApp } from '@/context/AppContext';
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/recommendations', label: 'Courses', icon: BookOpen },
-  { href: '/quiz-generator', label: 'Quiz Generator', icon: Sparkles },
-  { href: '/quiz', label: 'Quizzes', icon: BrainCircuit },
+  { href: '/quiz-generator', label: 'Make a test', icon: Sparkles },
+  { href: '/quiz', label: 'Tests', icon: BrainCircuit },
   { href: '/admin', label: 'Analytics', icon: BarChart3 },
 ];
 
@@ -37,14 +37,7 @@ export default function Sidebar() {
     <aside className={`sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Link href="/dashboard" style={{ textDecoration: 'none' }} onClick={handleNavClick}>
-          <div className="sidebar-logo" style={{ borderBottom: 'none', padding: '0 0 20px', margin: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 34, height: 34, borderRadius: 9, background: '#fff', overflow: 'hidden', flexShrink: 0 }}>
-              <img src="/logo.png" alt="Pariksha AI" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-            </div>
-            <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: 1 }}>
-              Pariksha <span style={{ color: 'var(--primary)' }}>AI</span>
-            </div>
-          </div>
+          <span className="brand"><img src="/logo.png" alt="" />Pariksha AI</span>
         </Link>
         {mobileSidebarOpen && (
           <button

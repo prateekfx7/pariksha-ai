@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Users, TrendingUp, Clock, Award, BarChart2, AlertTriangle, Download, Printer, Filter, X, ChevronRight, Check, ShieldCheck } from 'lucide-react';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Legend } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
@@ -17,16 +17,13 @@ function getHeatColor(value) {
 }
 
 export default function AdminAnalyticsPage() {
-  const { switchOfficer, theme, t, tSkill } = useApp();
+  const { switchOfficer, isDemo, theme, t, tSkill } = useApp();
   const [selectedDept, setSelectedDept] = useState('all');
   const [selectedCadre, setSelectedCadre] = useState('all');
   const [heatmapMetric, setHeatmapMetric] = useState('gap'); // 'gap' | 'score' | 'decay'
   const [selectedHeatmapCell, setSelectedHeatmapCell] = useState(null);
   const [assignedIntervention, setAssignedIntervention] = useState(false);
-  const [animateIn, setAnimateIn] = useState(false);
   const [selectedOfficer, setSelectedOfficer] = useState(null);
-
-  useEffect(() => { setAnimateIn(true); }, []);
 
   const isLight = theme === 'light';
   const textColor = isLight ? '#0f172a' : '#f5f0eb';
@@ -131,11 +128,11 @@ export default function AdminAnalyticsPage() {
   };
 
   return (
-    <div className={animateIn ? 'fade-in' : ''} style={{ paddingBottom: 40 }}>
+    <div style={{ paddingBottom: 40 }}>
       <div className="section-header mb-6">
         <div>
-          <h1 className="section-title">{t('analytics_title', 'Department Analytics & Executive Audit')}</h1>
-          <p className="section-subtitle">{t('analytics_subtitle', "Macro-level competency gap diagnosis across India's Official Statistical System")}</p>
+          <h1 className="section-title">{t('analytics_title', 'Skill gaps by department')}</h1>
+          <p className="section-subtitle">{t('analytics_subtitle', 'Sample data. These figures do not come from real officers.')}</p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button className="btn btn-outline btn-sm" onClick={handleExportCSV}>
@@ -489,7 +486,7 @@ export default function AdminAnalyticsPage() {
             </div>
 
             <div className="flex-between mt-6 pt-4" style={{ borderTop: '1px solid var(--border-light)', flexWrap: 'wrap', gap: 10 }}>
-              <button
+              {isDemo && <button
                 className="btn btn-primary btn-md"
                 onClick={() => {
                   const idx = officers.findIndex(o => o.id === selectedOfficer.id);
@@ -497,8 +494,8 @@ export default function AdminAnalyticsPage() {
                   setSelectedOfficer(null);
                 }}
               >
-                <Users size={16} /> Switch to Officer Dashboard
-              </button>
+                <Users size={16} /> Switch to this officer
+              </button>}
               <button className="btn btn-ghost" onClick={() => setSelectedOfficer(null)}>
                 Close
               </button>
