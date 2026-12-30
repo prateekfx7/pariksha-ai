@@ -2,7 +2,8 @@ import { handler, HttpError, readJson, text } from '@/lib/server/http';
 import { query } from '@/lib/server/db';
 import { quizFromRow } from '@/lib/server/state';
 import { cleanQuestion, MAX_QUESTIONS } from '@/lib/generation';
-import { skills } from '@/data/mockData';
+import { providers } from '@/lib/aiProviders';
+import { skills } from '@/data/skills';
 
 export const POST = handler(async (request, userId) => {
   const body = await readJson(request);
@@ -17,7 +18,7 @@ export const POST = handler(async (request, userId) => {
   const { rows } = await query(
     'INSERT INTO quizzes (user_id, title, skill, source_name, engine, questions) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
     [userId, title, body.skill, text(body.sourceName, 'Source name', 300, { required: false }) || null,
-      body.engine === 'gemini' ? 'gemini' : 'offline',
+      Object.hasOwn(providers, body.engine) ? body.engine : 'offline',
       JSON.stringify(questions.map((q, i) => ({ id: i + 1, ...q })))]
   );
   return quizFromRow(rows[0]);

@@ -1,0 +1,775 @@
+{
+ "fetchedOn": "2026-12-30",
+ "courses": [
+  {
+   "id": "do_1143052789530787841562",
+   "title": "Fire Safety in Healthcare Facilities",
+   "provider": "Ministry of Health and Family Welfare",
+   "minutes": 83,
+   "level": null
+  },
+  {
+   "id": "do_1143166853070028801812",
+   "title": "Civil Defence Services (नागरिक सुरक्षा सेवाएँ)",
+   "provider": "National Disaster Response Force (NDRF)",
+   "minutes": 77,
+   "level": null
+  },
+  {
+   "id": "do_1141533540853432321675",
+   "title": "Training Module on Swachata Hi Seva - 2024",
+   "provider": "Ministry of Housing and Urban Affairs (MoHUA)",
+   "minutes": 20,
+   "level": null
+  },
+  {
+   "id": "do_114680442301276160162",
+   "title": "Process Reforms: The Art of Government Re-engineering",
+   "provider": "Karmayogi Bharat",
+   "minutes": 78,
+   "level": null
+  },
+  {
+   "id": "do_1139954106661601281113",
+   "title": "Introduction To Bharatiya Nyaya Sanhita, 2023",
+   "provider": "Karmayogi Bharat",
+   "minutes": 53,
+   "level": null
+  },
+  {
+   "id": "do_1139954244450385921110",
+   "title": "Introduction to Bharatiya Nagarik Suraksha Sanhita, 2023",
+   "provider": "Karmayogi Bharat",
+   "minutes": 83,
+   "level": null
+  },
+  {
+   "id": "do_1139954349659095041123",
+   "title": "Introduction to Bharatiya Sakshya Adhiniyam, 2023",
+   "provider": "Karmayogi Bharat",
+   "minutes": 16,
+   "level": null
+  },
+  {
+   "id": "do_113956414673690624149",
+   "title": "Public Governance Models",
+   "provider": "ISB Hyderabad",
+   "minutes": 59,
+   "level": null
+  },
+  {
+   "id": "do_113911917578584064159",
+   "title": "Fundamentals of Public Policy",
+   "provider": "Indian School of Public Policy",
+   "minutes": 175,
+   "level": null
+  },
+  {
+   "id": "do_113923174474121216195",
+   "title": "AI Using Google Bard and ChatGPT for Beginners",
+   "provider": "Invest India",
+   "minutes": 25,
+   "level": null
+  },
+  {
+   "id": "do_1136364937253437441916",
+   "title": "Microsoft Excel for Beginners",
+   "provider": "Microsoft",
+   "minutes": 424,
+   "level": null
+  },
+  {
+   "id": "do_113473107400630272120",
+   "title": "Basics of Administrative Law",
+   "provider": "LBSNAA",
+   "minutes": 44,
+   "level": null
+  },
+  {
+   "id": "do_1138142586907115521102",
+   "title": "Digital safety essentials",
+   "provider": "Microsoft",
+   "minutes": 75,
+   "level": null
+  },
+  {
+   "id": "do_113922002581708800184",
+   "title": "Six Sigma Fundamentals",
+   "provider": "Genpact",
+   "minutes": 245,
+   "level": null
+  },
+  {
+   "id": "do_1147243102051123201104",
+   "title": "QR Code-Based Transparency in MGNREGA",
+   "provider": "Capacity Building Commission",
+   "minutes": 120,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_1147186489902776321526",
+   "title": "Intify: Real-Time Intelligence for Enhanced Security",
+   "provider": "Capacity Building Commission",
+   "minutes": 1890,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_1147189508951818241732",
+   "title": "FDS 2.0: Digitising Forest Financial Management",
+   "provider": "Capacity Building Commission",
+   "minutes": 1890,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_114715927584055296111",
+   "title": "AI-Based Elephant Tracking and Early Warning System in Chhattisgarh",
+   "provider": "Capacity Building Commission",
+   "minutes": 150,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_11470308274765004816",
+   "title": "Lessons from Satpura Village Relocation",
+   "provider": "Capacity Building Commission",
+   "minutes": 180,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_1147145058401976321110",
+   "title": "Jashpur Nirman: Strengthening Infrastructure Governance",
+   "provider": "Capacity Building Commission",
+   "minutes": 150,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_114709539330007040191",
+   "title": "Digital Excise Reforms: Licensing and Revenue Governance",
+   "provider": "Capacity Building Commission",
+   "minutes": 150,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_114435582562369536174",
+   "title": "Clearing the Path: Reforming the Right of Way for Digital India",
+   "provider": "Capacity Building Commission",
+   "minutes": 75,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143959552195543041116",
+   "title": "The DigiYatra Initiative",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142019689017507841263",
+   "title": "Bikes of Bijnor: A waste to wealth public bike sharing programme",
+   "provider": "Capacity Building Commission",
+   "minutes": 360,
+   "level": null
+  },
+  {
+   "id": "do_1146698169495552001272",
+   "title": "Blockchain-Based Land Records for Transparent Governance",
+   "provider": "Capacity Building Commission",
+   "minutes": 140,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1146691562064855041928",
+   "title": "Breathing Easy: India's PMUY and the Clean Cooking Challenge",
+   "provider": "Capacity Building Commission",
+   "minutes": 150,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1146692050120376321225",
+   "title": "UP Police Recruitment Promotion Board Qualified Constable Exam 2023",
+   "provider": "Capacity Building Commission",
+   "minutes": 140,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1146465625410191361478",
+   "title": "Turning Around a Stranded Asset : GAIL's Revival of the JBF PTA Plant",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Intermediate"
+  },
+  {
+   "id": "do_1146635809978368001103",
+   "title": "Transition to Electric Buses as a Solution to Urban Mobility-Pune",
+   "provider": "Capacity Building Commission",
+   "minutes": 140,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1146464922059243521228",
+   "title": "Forest Landscapes of Assam: Forging Livelihoods and Sustainability",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1146437741638696961260",
+   "title": "Digital Shift in Urban Accounting : Karnataka's Municipal Finance",
+   "provider": "Capacity Building Commission",
+   "minutes": 120,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11463444083289292811962",
+   "title": "From Darkness to Dignity: Transformation of Malapur - Teaching Note",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1146112160332431361411",
+   "title": "MANTHAN: Building India's Demand-Driven Industry-Academia Bridge",
+   "provider": "Capacity Building Commission",
+   "minutes": 70,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11462537532581478411778",
+   "title": "Smart Mobility for Digital India Delhi Metro Rail Corporation",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11458561018401587211046",
+   "title": "Extreme Poverty Identification Process (EPIP): Government of Kerala",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1145119876501012481661",
+   "title": "भारत में कोविड-19 महामारी से मुकाबले की कहानी",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11451202341350604811",
+   "title": "लक्ष्यम के जरिये राजस्व विभाग के कामकाज में सुधार",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1145114039184588801594",
+   "title": "दक्षिण रेलवे में क्षमता निर्माण: IT इकाई की पहल",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1145121329255710721695",
+   "title": "आदिवासी टेलीहैमलेट: प्रोजेक्ट पुन्नागई स्वास्थ्य और शिक्षा में बदलाव",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144908916062126081410",
+   "title": "सुरक्षा के लिए AI का इस्तेमाल: ASTR की कहानी",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1145114144042106881599",
+   "title": "उधम सिंह नगर में तालाब पुनर्जीवन परियोजना",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1145120766965841921693",
+   "title": "ऑपरेशन परिवर्तन-परिवर्तनकारी नेतृत्व के माध्यम से सामाजिक बदलाव",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1145112992190955521496",
+   "title": "आर्थिक विकास और पर्यावरण-संवेदनशील पर्यटन: धार प्रकृति आश्रय एवं शिविर",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114565135282896896122",
+   "title": "Palash: From Commodity to Brand",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11456508386220441616",
+   "title": "Safe Reuse of Treated Wastewater in Mumbai",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11449708411913011211225",
+   "title": "Operation of Shramik Special Trains for Migrant Labour amid Covid-19",
+   "provider": "Capacity Building Commission",
+   "minutes": 75,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144964151820779521307",
+   "title": "Pradhan Mantri PVTG Mission",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144907406022656001242",
+   "title": "Anchoring Global Efficiency: Vizag in Top 20 Container Ports",
+   "provider": "Capacity Building Commission",
+   "minutes": 75,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144858123258920961194",
+   "title": "CCTNS - Lessons in Managing Large Technology Projects in Indian Police",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114485833343270912134",
+   "title": "आयुष्मान भारत - स्वस्थ भारत के लिए सर्वव्यापी स्वास्थ्य संरक्षण",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11448311891729612811323",
+   "title": "Restoring Roots of Resilience: Seasonal Migrants into Employers",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144858058960732161182",
+   "title": "समावेशी शासन की प्रवर्तक: रेल दिव्यांग सारथी पहल",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11448579294426726417",
+   "title": "नवीकरणीय ऊर्जा को मुख्यधारा में लाना: सौर छत संस्थापन परियोजना",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143420904085585921611",
+   "title": "मेघालय में राज्य क्षमता निर्माण से मातृ व शिशु मृत्यु दर का समाधान",
+   "provider": "Capacity Building Commission",
+   "minutes": 62,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143422179166945281640",
+   "title": "आयुष्मान भारत : स्वस्थ भारत के लिए सर्वव्यापी स्वास्थ्य संरक्षण",
+   "provider": "Capacity Building Commission",
+   "minutes": 62,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143436496953835521168",
+   "title": "एन उरु-वायनाड का जनजातीय विरासत गांव",
+   "provider": "Capacity Building Commission",
+   "minutes": 70,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143590851433431041466",
+   "title": "सार्वजनिक अवसंरचना परियोजनाओं में जोखिम शमन: रीवा सौर ऊर्जा संयंत्र",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144624647188807681250",
+   "title": "Balancing Digital Scale and Citizen-Centric Governance: The EPFO Case",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144681339191623681908",
+   "title": "Community-Based Forest Fire Prevention and Management in Bandipur",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144583000458608641115",
+   "title": "PARAM Shavak: India's Indigenous Answer to High Performance Computing",
+   "provider": "Capacity Building Commission",
+   "minutes": 60,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144461616994140161528",
+   "title": "Transforming Digital Governance with DBT of Fertilizer Subsidy",
+   "provider": "Capacity Building Commission",
+   "minutes": 70,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144376674713845761177",
+   "title": "Reviving Yantra India Limited: Leading Change in PSU",
+   "provider": "Capacity Building Commission",
+   "minutes": 90,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144405036864552961310",
+   "title": "Third Party Inspection in Indian Railways: A Game Changer",
+   "provider": "Capacity Building Commission",
+   "minutes": 110,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11439315669078016011237",
+   "title": "ICCC: A Holistic Approach to Tackle Environmental Challenge",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144333749802434561239",
+   "title": "A Housing Transformation in Ganori Gram",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114371880714215424124",
+   "title": "PM SVANidhi: Empowering Street Vendors Through Financial Inclusion",
+   "provider": "Capacity Building Commission",
+   "minutes": 35,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143719204296540161152",
+   "title": "Udyam Assist Platform: Game-changer for Informal Micro Enterprises",
+   "provider": "Capacity Building Commission",
+   "minutes": 35,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1144178885813452801383",
+   "title": "From Rural to Digital Markets: E-Saras-ONDC partnership for SHG",
+   "provider": "Capacity Building Commission",
+   "minutes": 70,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114374115340509184144",
+   "title": "Ordnance Factory Balangir: Efficient Production and Procurement",
+   "provider": "Capacity Building Commission",
+   "minutes": 95,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114374051225034752112",
+   "title": "A Tale of Two Farm Loan Waivers in Maharashtra",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143733891994173441205",
+   "title": "India's Dam Safety Act: From Risk to Regulation",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11436828335671705614",
+   "title": "Impact of Mission Shakti in Odisha",
+   "provider": "Capacity Building Commission",
+   "minutes": 120,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114371091903823872146",
+   "title": "ORMAS Model: Community Cadres for Rural Youth Engagement",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114371134530174976151",
+   "title": "The Asomi Pearl Farming Story",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": null
+  },
+  {
+   "id": "do_1143670042505707521132",
+   "title": "Defeating the Black Fever: India's Strategic Win against Kala Azar",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": null
+  },
+  {
+   "id": "do_11436684426498048011746",
+   "title": "Raj Kisan Sathi Case",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_11436203641637273611064",
+   "title": "Ticket to Transformation: Digitalizing Human Resources in Railways",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143436283850096641104",
+   "title": "मिशन यूथ: सशक्तिकरण की यात्रा",
+   "provider": "Capacity Building Commission",
+   "minutes": 62,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143571555962634241501",
+   "title": "Institutionalizing Community Engagement to Tackle Malnutrition",
+   "provider": "Capacity Building Commission",
+   "minutes": 61,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1143570598469713921396",
+   "title": "The Hunt for Benami Property: A Data-Driven Approach",
+   "provider": "Capacity Building Commission",
+   "minutes": 1,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142989898111549441235",
+   "title": "Chandrayaan 3 - ISRO's Incredible Odyssey into Space",
+   "provider": "Capacity Building Commission",
+   "minutes": 65,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142023132027453441297",
+   "title": "GST The Story of biggest tax reform in India",
+   "provider": "Capacity Building Commission",
+   "minutes": 180,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142025067650170881325",
+   "title": "Implementation of Poshan Abhiyaan in Kokrajhar district, Assam",
+   "provider": "Capacity Building Commission",
+   "minutes": 180,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142019914927390721267",
+   "title": "SOTTO: Transforming Lives through Organ Transplantation in Gujarat",
+   "provider": "Capacity Building Commission",
+   "minutes": 240,
+   "level": null
+  },
+  {
+   "id": "do_1142020481816084481286",
+   "title": "Land Resource Inventory Boosts Farm Yields in Karnataka",
+   "provider": "Capacity Building Commission",
+   "minutes": 360,
+   "level": null
+  },
+  {
+   "id": "do_1142020382754570241282",
+   "title": "Building Sports Ecosystem in Odisha through Private Public Partnership",
+   "provider": "Capacity Building Commission",
+   "minutes": 360,
+   "level": null
+  },
+  {
+   "id": "do_1142020279070474241277",
+   "title": "Socio- and Techno-Economic Upliftment of Tribal Population",
+   "provider": "Capacity Building Commission",
+   "minutes": 360,
+   "level": null
+  },
+  {
+   "id": "do_1142020065397473281309",
+   "title": "Vehicle Tracking to Ensure Cradle to Grave Disposal of Hazardous Waste",
+   "provider": "Capacity Building Commission",
+   "minutes": 360,
+   "level": null
+  },
+  {
+   "id": "do_1142005267329024001201",
+   "title": "Operation Parivartan: Societal change through transformational leaders",
+   "provider": "Capacity Building Commission",
+   "minutes": 122,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142002085864325121213",
+   "title": "Combating the Covid-19 Pandemic in India",
+   "provider": "Capacity Building Commission",
+   "minutes": 69,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142005062654197761217",
+   "title": "Improving Revenue Department performance through LAKSHYAM",
+   "provider": "Capacity Building Commission",
+   "minutes": 125,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142005331204669441204",
+   "title": "Tribal Telehamlet: Project Punnagai",
+   "provider": "Capacity Building Commission",
+   "minutes": 121,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142014992030023681292",
+   "title": "New Age Learning Centre: Transforming lives of students of Changlang",
+   "provider": "Capacity Building Commission",
+   "minutes": 300,
+   "level": null
+  },
+  {
+   "id": "do_1142005387372052481206",
+   "title": "Initiative for Digitalization of Land Information (IDLI) at DDA",
+   "provider": "Capacity Building Commission",
+   "minutes": 122,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142019979548753921305",
+   "title": "Andhra Pradesh Pioneers Energy Demand Forecasting Using AI",
+   "provider": "Capacity Building Commission",
+   "minutes": 300,
+   "level": null
+  },
+  {
+   "id": "do_1142005747790397441241",
+   "title": "Leadership Interventions and Succession Planning at HPCL",
+   "provider": "Capacity Building Commission",
+   "minutes": 122,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142005822565335041217",
+   "title": "Leaving No One Behind",
+   "provider": "Capacity Building Commission",
+   "minutes": 180,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142001923415982081209",
+   "title": "Adopting an ecosystem approach to groundwater recharging",
+   "provider": "Capacity Building Commission",
+   "minutes": 64,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1142001415904215041185",
+   "title": "Capacity building in Southern Railway: IT Cell initiative",
+   "provider": "Capacity Building Commission",
+   "minutes": 64,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999929153863681189",
+   "title": "Balancing economic growth and sustainable ecotourism: The case of Dhar",
+   "provider": "Capacity Building Commission",
+   "minutes": 67,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141998428919971841139",
+   "title": "Ayushman Bharat - Healthy India for Universal Health Coverage",
+   "provider": "Capacity Building Commission",
+   "minutes": 66,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141998653921116161150",
+   "title": "Jeevika- Didi Ki Rasoi",
+   "provider": "Capacity Building Commission",
+   "minutes": 66,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999845030133761185",
+   "title": "Leveraging AI for Security: The case of ASTR",
+   "provider": "Capacity Building Commission",
+   "minutes": 72,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141998736108994561134",
+   "title": "Mission Youth: A Journey to Empowerment",
+   "provider": "Capacity Building Commission",
+   "minutes": 67,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999135626199041139",
+   "title": "En Uru - The Tribal Heritage Village of Wayanad",
+   "provider": "Capacity Building Commission",
+   "minutes": 67,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_114198534916907008135",
+   "title": "Addressing Maternal and Infant Mortality in Meghalaya",
+   "provider": "Capacity Building Commission",
+   "minutes": 84,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999245427998721164",
+   "title": "Risk Mitigation in Public Infrastructure Projects: Rewa Solar Plants",
+   "provider": "Capacity Building Commission",
+   "minutes": 67,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999372176015361142",
+   "title": "Mainstreaming renewable energy: The case of Rewa Solar Rooftop",
+   "provider": "Capacity Building Commission",
+   "minutes": 95,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999702184919041182",
+   "title": "Enabling inclusive governance: The case of Rail Divyang Saarthi",
+   "provider": "Capacity Building Commission",
+   "minutes": 67,
+   "level": "Beginner"
+  },
+  {
+   "id": "do_1141999767037378561167",
+   "title": "Innovative grievance redressal: The case of the RailMadad app",
+   "provider": "Capacity Building Commission",
+   "minutes": 67,
+   "level": "Beginner"
+  }
+ ]
+}

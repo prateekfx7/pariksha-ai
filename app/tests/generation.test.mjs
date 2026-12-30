@@ -1,10 +1,13 @@
+import { countBySkill, findMistakes } from '../src/lib/mistakes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   cleanQuestion, generateOffline, isDuplicate, runGeneration, segmentFor, SEGMENT_CHARS, shuffleOptions, splitSentences,
 } from '../src/lib/generation.js';
-import { gradeAnswers, nextSkillLevel } from '../src/lib/scoring.js';
+import { countByDifficulty, freshness, gradeAnswers, nextSkillLevel, weightedPercent } from '../src/lib/scoring.js';
+import { diagnosticQuestions } from '../src/lib/server/diagnostic.js';
+import { skills } from '../src/data/skills.js';
 
 const make = (n) => ({
   question: `Which rule number ${n} covers topic${n} in chapter${n} for unit${n}?`,
@@ -21,7 +24,7 @@ test('delivers exactly 100 distinct questions', async () => {
   assert.equal(questions.length, 100);
   assert.equal(error, null);
   assert.equal(new Set(questions.map((q) => q.question)).size, 100);
-  assert.deepEqual(sizes, Array(10).fill(10));
+  assert.deepEqual(sizes, Array(5).fill(20));
 });
 
 test('never goes over 100', async () => {
@@ -53,7 +56,10 @@ test('keeps partial results when one batch fails, and stops on a fatal error', a
   await assert.rejects(runGeneration({
     text: 'x', count: 100, callBatch: async () => { calls++; throw Object.assign(new Error('bad key'), { fatal: true }); },
   }), /bad key/);
-  assert.ok(calls <= 3);
+  assert.ok(calls <= 5);
+  calls = 0;
+  await assert.rejects(runGeneration({ text: 'x', count: 20, callBatch: async () => { calls++; throw new Error('down'); } }), /down/);
+  assert.equal(calls, 2);
 });
 
 test('segments cover the start and end of a long document and respect the size limit', () => {
@@ -64,9 +70,17 @@ test('segments cover the start and end of a long document and respect the size l
   assert.ok(parts.every((p) => p.length <= SEGMENT_CHARS));
 });
 
+test('spots the same question in other words', () => {
+  const q = (question, options, correctAnswer) => ({ question, options, correctAnswer });
+  const first = q('The dimension dmodel, shared by all sub-layers and embedding layers in the model, has a value of:', ['512', '2048', '1024', '256'], 0);
+  assert.ok(isDuplicate(q('In the described Transformer, all sub-layers and embedding layers produce outputs of what dimension?', ['1024', '512', '256', '2048'], 1), [first]));
+  assert.ok(!isDuplicate(q('How many warm-up steps were used?', ['512', '2048', '1024', '256'], 0), [first]));
+});
+
 test('rejects unusable questions', () => {
   const ok = make(1);
   assert.ok(cleanQuestion(ok));
+  assert.equal(cleanQuestion({ ...ok, question: '(Easy) What is a frame?' }).question, 'What is a frame?');
   for (const bad of [null, { ...ok, options: ['a', 'A', 'b', 'c'] }, { ...ok, options: ['a', 'b', 'c'] }, { ...ok, correctAnswer: 4 }, { ...ok, correctAnswer: '1' }, { ...ok, options: ['a', '', 'b', 'c'] }]) {
     assert.equal(cleanQuestion(bad), null);
   }
@@ -118,4 +132,38 @@ test('skill level follows the evidence', () => {
 
 test('unanswered questions count as wrong', () => {
   assert.equal(gradeAnswers([make(1), make(2)], [2, null]), 1);
+});
+
+test('the competency test is well formed', () => {
+  for (const skill of skills) {
+    const set = diagnosticQuestions.filter((q) => q.skill === skill);
+    assert.deepEqual(set.map((q) => q.difficulty), ['Easy', 'Easy', 'Medium', 'Medium', 'Hard']);
+    assert.ok(set.every((q) => new Set(q.options).size === 4 && q.options[q.correctAnswer] && q.explanation));
+  }
+  const positions = [0, 1, 2, 3].map((n) => diagnosticQuestions.filter((q) => q.correctAnswer === n).length);
+  assert.ok(Math.max(...positions) <= 11, `answers cluster: ${positions}`);
+});
+
+test('harder questions carry more marks', () => {
+  const qs = ['Easy', 'Hard'].map((difficulty) => ({ difficulty, correctAnswer: 0 }));
+  assert.equal(weightedPercent(qs, [0, 1]), 25);
+  assert.equal(weightedPercent(qs, [1, 0]), 75);
+  assert.deepEqual(countByDifficulty(qs, [0, 1]), { Easy: [1, 1], Hard: [0, 1] });
+});
+
+test('levels age after 90 and 180 days', () => {
+  const now = Date.now();
+  const state = (days) => freshness(now - days * 86400000, now).state;
+  assert.deepEqual([0, 90, 91, 180, 181].map(state), ['fresh', 'fresh', 'ageing', 'ageing', 'stale']);
+  assert.equal(freshness(undefined).state, 'none');
+});
+
+test('mistakes use the latest answer to each question', () => {
+  const q = (question) => ({ question, options: ['a', 'b', 'c', 'd'], correctAnswer: 0 });
+  const wrong = findMistakes([
+    { skill: 'Survey Design', questions: [q('One?')], answers: [0] },
+    { skill: 'Survey Design', questions: [q('one? '), q('Two?')], answers: [1, null] },
+  ]);
+  assert.deepEqual(wrong.map((m) => m.question.question), ['Two?']);
+  assert.deepEqual(countBySkill(wrong), { 'Survey Design': 1 });
 });

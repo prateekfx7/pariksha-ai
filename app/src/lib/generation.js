@@ -1,9 +1,9 @@
 // Question generation shared by the browser, the API and the tests. No I/O here.
 
 export const MAX_QUESTIONS = 100;
-export const BATCH_SIZE = 10;
+export const BATCH_SIZE = 20;
 export const SEGMENT_CHARS = 24000;
-const CONCURRENCY = 3;
+const CONCURRENCY = 5;
 const TOP_UP_ROUNDS = 3;
 
 const FOCUS = [
@@ -39,7 +39,7 @@ const key = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
 // Returns a well-formed question, or null if it cannot be used.
 export function cleanQuestion(raw) {
-  const question = typeof raw?.question === 'string' ? raw.question.trim() : '';
+  const question = typeof raw?.question === 'string' ? raw.question.trim().replace(/^[([](?:easy|medium|hard)[)\]]\s*[:.-]?\s*/i, '') : '';
   const options = Array.isArray(raw?.options) ? raw.options.map((o) => (typeof o === 'string' ? o.trim() : '')) : [];
   const { correctAnswer } = raw || {};
   if (question.length < 8 || question.length > 1000) return null;
@@ -66,12 +66,15 @@ const words = (q) => new Set(key(q.question).match(/[\p{L}\p{M}\p{N}_]+/gu) || [
 export function isDuplicate(candidate, existing) {
   const a = words(candidate);
   const answer = key(candidate.options[candidate.correctAnswer]);
+  const choices = (q) => q.options.map(key).sort().join('|');
   return existing.some((other) => {
     const b = words(other);
     let shared = 0;
     for (const w of a) if (b.has(w)) shared++;
     const overlap = shared / (a.size + b.size - shared || 1);
     const sameAnswer = answer === key(other.options[other.correctAnswer]);
+    // The same question in other words usually keeps the same four options.
+    if (sameAnswer && overlap > 0.2 && choices(candidate) === choices(other)) return true;
     return overlap > 0.9 ? sameAnswer || overlap === 1 : overlap > 0.7 && sameAnswer;
   });
 }
@@ -99,9 +102,11 @@ export async function runGeneration({ text, count, callBatch, onProgress = () =>
   const accepted = [];
   let lastError = null;
   let focusIndex = 0;
+  let emptyRounds = 0;
 
   for (let round = 0; round <= TOP_UP_ROUNDS && accepted.length < target; round++) {
     const before = accepted.length;
+    let failed = false;
     const missing = target - before;
     const total = Math.ceil(missing / BATCH_SIZE);
     const jobs = Array.from({ length: total }, (_, i) => ({
@@ -119,17 +124,20 @@ export async function runGeneration({ text, count, callBatch, onProgress = () =>
             const q = cleanQuestion(item);
             if (q && accepted.length < target && !isDuplicate(q, accepted)) accepted.push(shuffleOptions(q));
           }
-          onProgress(accepted.length, target);
+          onProgress(accepted.length, accepted.at(-1)?.question);
         } catch (err) {
           if (signal?.aborted) throw err;
           lastError = err;
+          failed = true;
           // A bad key or a spent quota will not fix itself on the next batch.
           if (err.fatal) jobs.length = 0;
         }
       }
     };
     await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, worker));
-    if (lastError?.fatal || accepted.length === before) break;
+    if (lastError?.fatal) break;
+    // No gain means the source is used up, unless a request failed. That earns one more try.
+    if (accepted.length === before && (!failed || emptyRounds++)) break;
   }
 
   if (!accepted.length && lastError) throw lastError;

@@ -1,43 +1,20 @@
-import { Anek_Latin, Anek_Devanagari } from 'next/font/google';
 import './globals.css';
-import './theme.css';
 import { AppProvider } from '@/context/AppContext';
-import AppShell from '@/components/AppShell';
-
-const anek = Anek_Latin({ subsets: ['latin'], variable: '--font-anek' });
-const anekDeva = Anek_Devanagari({ subsets: ['devanagari'], variable: '--font-anek-deva' });
+import Shell from '@/components/Shell';
 
 export const metadata = {
-  title: 'Pariksha AI: tests from your own documents',
-  description: 'Upload a manual and get up to 100 test questions from it. Built for officers in India\'s official statistics system.',
-  icons: {
-    icon: '/logo.png',
-    shortcut: '/logo.png',
-    apple: '/logo.png',
-  },
+  title: 'Pariksha AI: find your skill gap, then close it',
+  description: "Competency tests, skill gaps and iGOT Karmayogi courses for officers in India's Official Statistical System.",
+  icons: { icon: '/logo.png', shortcut: '/logo.png', apple: '/logo.png' },
 };
 
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 5,
-  themeColor: '#ffffff',
-};
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#f8f4ee' };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light" className={`${anek.variable} ${anekDeva.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('pariksha_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`,
-          }}
-        />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <AppProvider>
-          <AppShell>{children}</AppShell>
-        </AppProvider>
+        <AppProvider><Shell>{children}</Shell></AppProvider>
       </body>
     </html>
   );
